@@ -25,6 +25,8 @@
     --rose: #ead8d1;            /* the page: dusty rose paper */
     --rose-2: #e0c8bf;
     --paper: #fbf6f3;           /* the letter sheet */
+    --live: #2f9e5b;            /* green dot: has the app open now */
+    --live-ink: #17663a;
     --paper-2: #f4ebe6;
     --wine: #3d1a26;            /* shared text + the bar */
     --wine-2: #6b4450;          /* secondary text */
@@ -114,6 +116,19 @@
   .sagi .person-name { color: var(--ink-sagi); }
   .efrat .person-name { color: var(--ink-efrat); }
   .person-hint { font-size: 14px; color: var(--wine-2); display: block; margin-top: 8px; }
+  /* green dot: that person has the app open right now (on any of the two phones) */
+  .portrait { position: relative; }
+  .portrait::after {
+    content: ''; position: absolute; right: 10px; bottom: 10px;
+    width: 24px; height: 24px; border-radius: 50%;
+    background: var(--live); border: 4px solid var(--paper);
+    transform: scale(0); transition: transform 250ms var(--ease);
+  }
+  .person.on .portrait::after { transform: scale(1); animation: live 2.4s ease-out 250ms infinite; }
+  @keyframes live { 0% { box-shadow: 0 0 0 0 rgba(47, 158, 91, 0.45); } 70%, 100% { box-shadow: 0 0 0 10px rgba(47, 158, 91, 0); } }
+  .live-label { display: none; font-size: 13px; font-weight: 600; color: var(--live-ink); margin-top: 4px; }
+  .person.on .live-label { display: block; }
+  @media (prefers-reduced-motion: reduce) { .person.on .portrait::after { animation: none; } }
   .and {
     font-family: var(--serif);
     font-size: 88px;
@@ -636,12 +651,12 @@
     <div class="pair">
       <button class="person sagi drawn" data-user="sagi" aria-label="כניסה בתור שגיא">
         <span class="portrait"><svg class="animal" aria-hidden="true"><use href="#monkey"/></svg></span>
-        <span><span class="person-name">שגיא</span><span class="person-hint">כניסה בתור שגיא</span></span>
+        <span><span class="person-name">שגיא</span><span class="person-hint">כניסה בתור שגיא</span><span class="live-label">מחובר עכשיו</span></span>
       </button>
       <p class="and" aria-hidden="true">&amp;<svg class="heart beat"><use href="#heart"/></svg></p>
       <button class="person efrat drawn" data-user="efrat" aria-label="כניסה בתור אפרת">
         <span class="portrait"><svg class="animal" aria-hidden="true"><use href="#elephant"/></svg></span>
-        <span><span class="person-name">אפרת</span><span class="person-hint">כניסה בתור אפרת</span></span>
+        <span><span class="person-name">אפרת</span><span class="person-hint">כניסה בתור אפרת</span><span class="live-label">מחוברת עכשיו</span></span>
       </button>
     </div>
     <p class="summary" id="summary"></p>
@@ -711,7 +726,7 @@
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
-import { getDatabase, ref, onValue, get, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+import { getDatabase, ref, onValue, get, set, update, onDisconnect } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
 /* This app's own Firebase project: two device slots (slots/s1, s2) and the shared lists under data. */
 const FIREBASE_CONFIG = {
@@ -738,6 +753,7 @@ const LISTS = {
 // storage keys share an origin with the other apps on GitHub Pages, so everything is prefixed
 const DATA_KEY = 'se-lists';   // last copy of the shared lists, so the app opens without reception
 const TAB_KEY = 'se-tab';
+const ME_KEY = 'se-me';     // who last went in on this phone, so its green dot shows even on the landing page
 const ACCESS_KEY = 'se-access-2'; // the uid this phone knows holds a slot (-2: since the move to its own project)
 const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
@@ -840,6 +856,7 @@ function renderLanding() {
 function enter(p) {
   user = p;
   document.body.dataset.user = p;
+  if (read(ME_KEY) !== p) { store(ME_KEY, p); updatePresence(); }
   $('#who-name').textContent = PEOPLE[p];
   $('#who-animal').setAttribute('href', '#' + ANIMAL[p]);
   screen('main');
@@ -1340,12 +1357,39 @@ function startSync() {
     cache();
     renderFromRemote();
   }, () => {
+    started = false; // no access: stop reporting presence too
     // the slot was freed in the console: this phone is out
     store(ACCESS_KEY, null);
     store(DATA_KEY, null);
     gateMessage('אין גישה', 'הטלפון הזה כבר לא מחובר לרשימות');
   });
+  onValue(ref(db, 'data/presence'), snap => { present = snap.val() || {}; renderPresence(); }, () => {});
+  updatePresence();
 }
+
+/* ---------- who has the app open right now: data/presence/{uid} = 'sagi' | 'efrat' ----------
+   A phone reports itself while the app is on screen; Firebase drops the entry by itself
+   when the connection is lost (app killed, no reception), and we drop it when it goes to the background. */
+let present = {};
+function updatePresence() {
+  if (!started || !uid) return;
+  const me = read(ME_KEY);
+  const r = ref(db, 'data/presence/' + uid);
+  if (me && online && document.visibilityState === 'visible') {
+    onDisconnect(r).remove().then(() => set(r, me)).catch(warn);
+  } else if (online) {
+    set(r, null).catch(warn);
+  }
+}
+function renderPresence() {
+  const here = new Set(online ? Object.values(present) : []);
+  for (const b of document.querySelectorAll('.person')) {
+    const p = b.dataset.user, on = here.has(p);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-label', `כניסה בתור ${PEOPLE[p]}${on ? (p === 'sagi' ? ', מחובר עכשיו' : ', מחוברת עכשיו') : ''}`);
+  }
+}
+document.addEventListener('visibilitychange', updatePresence);
 
 /* ---------- firebase: sign in, check this phone holds one of the two slots ---------- */
 let uid, online = false, retryWhenOnline = false;
@@ -1400,6 +1444,8 @@ db = getDatabase(fbApp);
 onValue(ref(db, '.info/connected'), s => {
   online = !!s.val();
   if (online && retryWhenOnline) { retryWhenOnline = false; checkAccess(); }
+  updatePresence(); // after a reconnect Firebase has already dropped our entry: put it back
+  renderPresence(); // offline, we can't know who else is in
 });
 onAuthStateChanged(auth, u => {
   if (!u) {

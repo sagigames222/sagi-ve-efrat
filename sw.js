@@ -1,7 +1,7 @@
 // Network first, so updates show up right away; falls back to the cache when offline.
 // This origin also hosts other apps, so only caches with this app's prefix are ever touched.
 const PREFIX = 'se-';
-const CACHE = PREFIX + 'v2';
+const CACHE = PREFIX + 'v3';
 const FILES = ['./', 'index.html', 'manifest.webmanifest', 'icon.svg', 'icon-180.png', 'icon-192.png', 'icon-512.png'];
 
 self.addEventListener('install', e => {

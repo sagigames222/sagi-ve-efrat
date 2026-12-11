@@ -713,16 +713,15 @@ import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/fireba
 import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
 import { getDatabase, ref, onValue, get, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
 
-/* Same Firebase project as the household lists app; this app keeps to its own branch, se/,
-   with its own two device slots (se/slots/s1, s2) and its data under se/data. */
+/* This app's own Firebase project: two device slots (slots/s1, s2) and the shared lists under data. */
 const FIREBASE_CONFIG = {
-  apiKey: 'AIzaSyBbzlUxrbACGI042-W8ubC4f1pT2lphWls',
-  authDomain: 'reshimot-habayit.firebaseapp.com',
-  databaseURL: 'https://reshimot-habayit-default-rtdb.europe-west1.firebasedatabase.app',
-  projectId: 'reshimot-habayit',
-  storageBucket: 'reshimot-habayit.firebasestorage.app',
-  messagingSenderId: '588278941419',
-  appId: '1:588278941419:web:e5980b5cb3b6028b9a20ae'
+  apiKey: 'AIzaSyASI0-TUrTdOpHfuDA8iySAeHuuXm3QX30',
+  authDomain: 'sagi-ve-efrat.firebaseapp.com',
+  databaseURL: 'https://sagi-ve-efrat-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'sagi-ve-efrat',
+  storageBucket: 'sagi-ve-efrat.firebasestorage.app',
+  messagingSenderId: '787774391887',
+  appId: '1:787774391887:web:79d2cc05083052ab3d4c3a'
 };
 const SLOTS = ['s1', 's2'];
 
@@ -739,7 +738,7 @@ const LISTS = {
 // storage keys share an origin with the other apps on GitHub Pages, so everything is prefixed
 const DATA_KEY = 'se-lists';   // last copy of the shared lists, so the app opens without reception
 const TAB_KEY = 'se-tab';
-const ACCESS_KEY = 'se-access'; // the uid this phone knows holds a slot
+const ACCESS_KEY = 'se-access-2'; // the uid this phone knows holds a slot (-2: since the move to its own project)
 const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
 
@@ -747,7 +746,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 /* ---------- data ----------
-   Kept in Firebase under se/data: {meal|dates|movies}/items/{iid} = {text, done, by, t}, plus notes and picks.
+   Kept in Firebase under data: {meal|dates|movies}/items/{iid} = {text, done, by, t}, plus notes and picks.
    Every change writes only the field it touched, so two phones editing at once never overwrite each other. */
 const clampRate = n => Math.max(0, Math.min(5, Math.round(+n) || 0));
 function normalize(v) {
@@ -790,16 +789,16 @@ const stable = v => v && typeof v === 'object'
   ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
   : JSON.stringify(v);
 
-// write one spot under se/data (null deletes it); the local copy was already changed by the caller
+// write one spot under data (null deletes it); the local copy was already changed by the caller
 let db = null;
 const warn = e => console.warn('save failed', e);
 function put(path, value) {
   cache();
-  if (db) set(ref(db, 'se/data/' + path), value === undefined ? null : value).catch(warn);
+  if (db) set(ref(db, 'data/' + path), value === undefined ? null : value).catch(warn);
 }
 function patch(path, values) {
   cache();
-  if (db) update(ref(db, 'se/data/' + path), values).catch(warn);
+  if (db) update(ref(db, 'data/' + path), values).catch(warn);
 }
 
 let user = null; // always open on the two names
@@ -1333,7 +1332,7 @@ function startSync() {
   if (started) return;
   started = true;
   if (!user) { screen('landing'); renderLanding(); }
-  onValue(ref(db, 'se/data'), snap => {
+  onValue(ref(db, 'data'), snap => {
     const incoming = normalize(snap.val());
     if (stable(incoming) === stable(lists)) return; // our own change echoing back
     lists = incoming;
@@ -1353,7 +1352,7 @@ const denied = e => /permission/i.test(String(e && (e.code || e.message)));
 
 async function checkAccess() {
   try {
-    await get(ref(db, 'se/data/ok'));
+    await get(ref(db, 'data/ok'));
     store(ACCESS_KEY, uid);
     startSync();
   } catch (e) {
@@ -1375,7 +1374,7 @@ $('#join-form').addEventListener('submit', async e => {
   let netError = false;
   for (const slot of SLOTS) {
     try {
-      await set(ref(db, 'se/slots/' + slot), { uid, code, at: Date.now() });
+      await set(ref(db, 'slots/' + slot), { uid, code, at: Date.now() });
       btn.disabled = false;
       store(ACCESS_KEY, uid);
       startSync();

@@ -1,0 +1,1415 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="color-scheme" content="light">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ead8d1">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="שגיא ואפרת">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bellefair&family=Assistant:wght@400;500;600;700&display=swap" rel="stylesheet">
+<title>שגיא ואפרת</title>
+<style>
+  /*
+    Brand: two inks on one letter.
+    Dusty rose paper, wine for everything shared, and each of us writes in our own ink:
+    Sagi in deep blue, Efrat in claret. Bellefair for the words that matter, Assistant for the rest.
+  */
+  :root {
+    --rose: #ead8d1;            /* the page: dusty rose paper */
+    --rose-2: #e0c8bf;
+    --paper: #fbf6f3;           /* the letter sheet */
+    --paper-2: #f4ebe6;
+    --wine: #3d1a26;            /* shared text + the bar */
+    --wine-2: #6b4450;          /* secondary text */
+    --muted: #86636d;
+    --line: rgba(61, 26, 38, 0.10);
+    --on-wine: #f3e2da;
+    --ink-sagi: #22587a;        /* deep blue ink */
+    --ink-efrat: #a3324f;       /* claret ink */
+    --ink: var(--wine);
+    --heart: #d6283f;           /* red, only for hearts */
+    --star: #c98a12;            /* amber, only for movie ratings */
+    --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --serif: Bellefair, "Frank Ruhl Libre", "Times New Roman", serif;
+    --ui: Assistant, "Noto Sans Hebrew", system-ui, sans-serif;
+    --r: 14px;
+    --lift: 0 1px 0 rgba(61, 26, 38, 0.05), 0 18px 34px -22px rgba(61, 26, 38, 0.55);
+    --bar-h: 64px;
+    --bar-gap: calc(14px + env(safe-area-inset-bottom));
+  }
+  body[data-user="sagi"] { --ink: var(--ink-sagi); }
+  body[data-user="efrat"] { --ink: var(--ink-efrat); }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    min-height: 100dvh;
+    font-family: var(--ui);
+    font-size: 16px;
+    line-height: 1.5;
+    background: var(--rose);
+    color: var(--wine);
+    -webkit-tap-highlight-color: transparent;
+  }
+  button, input { font: inherit; color: inherit; }
+  button { cursor: pointer; background: none; border: 0; padding: 0; }
+  :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
+  [hidden] { display: none !important; }
+  .icon { width: 20px; height: 20px; flex: none; fill: none; stroke: currentColor; stroke-width: 1.6; stroke-linecap: round; stroke-linejoin: round; }
+
+  /* the two animals share one drawing style; --sw lets small copies stay legible */
+  .animal { fill: none; stroke: currentColor; stroke-width: var(--sw, 3); stroke-linecap: round; stroke-linejoin: round; overflow: visible; }
+  .animal .solid { fill: currentColor; stroke: none; }
+  .animal .paper { fill: var(--paper); }
+  .animal .tint { fill: color-mix(in srgb, currentColor 12%, var(--paper)); }
+
+  .wrap { max-width: 520px; margin: 0 auto; padding: calc(20px + env(safe-area-inset-top)) 20px 0; }
+
+  /* ---------- Landing ---------- */
+  #landing .wrap {
+    min-height: 100dvh;
+    display: flex;
+    flex-direction: column;
+    padding-bottom: calc(28px + env(safe-area-inset-bottom));
+  }
+  .date { font-size: 14px; color: var(--wine-2); margin: 0; }
+  .pair {
+    flex: 1;
+    display: grid;
+    grid-template-rows: 1fr auto 1fr;
+    align-items: center;
+    padding: 12px 0;
+  }
+  .person {
+    display: flex;
+    align-items: center;
+    gap: 18px;
+    padding: 12px;
+    border-radius: 24px;
+    text-align: start;
+    transition: background-color 200ms var(--ease);
+  }
+  .person:hover { background: rgba(251, 246, 243, 0.45); }
+  .person:active { background: rgba(251, 246, 243, 0.7); }
+  .person.efrat { flex-direction: row-reverse; text-align: end; }
+  .portrait {
+    width: 132px; height: 132px; flex: none;
+    border-radius: 50%;
+    background: var(--paper);
+    box-shadow: var(--lift);
+    display: grid; place-items: center;
+  }
+  .portrait svg { width: 104px; height: 104px; }
+  .sagi .portrait { color: var(--ink-sagi); }
+  .efrat .portrait { color: var(--ink-efrat); }
+  .person-name { font-family: var(--serif); font-size: 56px; line-height: 1; display: block; }
+  .sagi .person-name { color: var(--ink-sagi); }
+  .efrat .person-name { color: var(--ink-efrat); }
+  .person-hint { font-size: 14px; color: var(--wine-2); display: block; margin-top: 8px; }
+  .and {
+    font-family: var(--serif);
+    font-size: 88px;
+    line-height: 0.8;
+    text-align: center;
+    color: var(--wine);
+    margin: 0;
+  }
+  .summary { text-align: center; font-size: 15px; color: var(--wine-2); margin: 0; min-height: 1.5em; }
+
+  /* the one orchestrated moment: both animals draw themselves in, a beat apart */
+  @media (prefers-reduced-motion: no-preference) {
+    /* dashes exist only inside the keyframes, so a paused or skipped animation still ends fully drawn */
+    .drawn .animal { animation: draw 900ms var(--ease) backwards; }
+    .drawn .animal .solid, .drawn .animal .paper, .drawn .animal .tint { animation: fill-in 300ms ease-out 650ms backwards; }
+    .efrat.drawn .animal, .efrat.drawn .animal .solid, .efrat.drawn .animal .paper, .efrat.drawn .animal .tint { animation-delay: 220ms; }
+    .efrat.drawn .animal .solid, .efrat.drawn .animal .paper, .efrat.drawn .animal .tint { animation-delay: 870ms; }
+  }
+  @keyframes draw { from { stroke-dasharray: 1; stroke-dashoffset: 1; } 99.9% { stroke-dasharray: 1; stroke-dashoffset: 0; } to { stroke-dasharray: none; stroke-dashoffset: 0; } }
+  @keyframes fill-in { from { fill-opacity: 0; } to { fill-opacity: 1; } }
+
+  /* ---------- Gate: join code, once per phone ---------- */
+  .gate-wrap {
+    min-height: 100dvh;
+    display: flex; flex-direction: column; justify-content: center;
+    padding-bottom: 72px;
+  }
+  .gate-mark { margin-bottom: 10px; }
+  #gate h1 { font-family: var(--serif); font-weight: 400; font-size: 42px; line-height: 1.15; margin: 0 0 34px; }
+  .gate-note {
+    position: relative;
+    background: var(--paper);
+    border-radius: var(--r);
+    box-shadow: var(--lift);
+    padding: 28px 22px 22px;
+    display: flex; flex-direction: column; gap: 16px;
+  }
+  .gate-text { margin: 0; color: var(--wine-2); font-size: 15px; }
+  #code {
+    border: 0; border-bottom: 1.5px solid rgba(61, 26, 38, 0.25); background: none; border-radius: 0;
+    font-size: 30px; font-weight: 600; text-align: center; letter-spacing: 0.15em;
+    padding: 8px 0; direction: ltr;
+    transition: border-color 160ms var(--ease);
+  }
+  #code:focus { outline: none; border-bottom-color: var(--heart); }
+  #code::placeholder { color: var(--muted); letter-spacing: 0; font-size: 22px; font-weight: 400; }
+  .gate-btn {
+    height: 50px; border-radius: 999px;
+    background: var(--wine); color: var(--on-wine); font-weight: 600; font-size: 16px;
+    transition: transform 120ms var(--ease), opacity 160ms var(--ease);
+  }
+  .gate-btn:active { transform: scale(0.98); }
+  .gate-btn:disabled { opacity: 0.6; }
+  .gate-error { margin: 0; font-size: 14px; color: var(--ink-efrat); }
+  .gate-msg { margin: 0; color: var(--wine-2); }
+  .gate-msg:empty { display: none; }
+
+  /* ---------- App ---------- */
+  #main { overflow-x: clip; }
+  #main .wrap { padding-bottom: calc(var(--bar-h) + var(--bar-gap) + 32px); }
+  .top { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 26px; }
+  .mark { font-family: var(--serif); font-size: 22px; margin: 0; color: var(--wine); }
+  .mark .s { color: var(--ink-sagi); }
+  .mark .e { color: var(--ink-efrat); }
+  .who {
+    display: flex; align-items: center; gap: 8px;
+    padding: 4px 6px 4px 12px;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font-weight: 600; font-size: 15px;
+    box-shadow: 0 1px 0 rgba(61, 26, 38, 0.06);
+  }
+  .who .animal { width: 28px; height: 28px; --sw: 5; }
+  .who small { font-weight: 400; color: var(--muted); font-size: 13px; }
+
+  /* the browser keeps vertical scroll and zoom; sideways movement belongs to the page swipe */
+  #main { touch-action: pan-y pinch-zoom; }
+  .page { will-change: transform; }
+  .page.slide { animation: slide-in 220ms var(--ease) both; }
+  @keyframes slide-in { from { transform: translateX(var(--enter-x, 0)); opacity: 0; } to { transform: none; opacity: 1; } }
+
+  .page-head { margin-bottom: 16px; }
+  .kicker { font-size: 14px; color: var(--wine-2); margin: 0 0 2px; }
+  .page-title {
+    font-family: var(--serif);
+    font-weight: 400;
+    font-size: 40px;
+    line-height: 1.1;
+    margin: 0;
+    color: var(--wine);
+  }
+  .title-edit { display: flex; align-items: center; gap: 8px; }
+  .title-input {
+    flex: 1; min-width: 0;
+    background: transparent;
+    border: 0;
+    border-bottom: 1.5px dashed rgba(61, 26, 38, 0.25);
+    padding: 0 0 4px;
+    border-radius: 0;
+    transition: border-color 200ms var(--ease);
+  }
+  .title-input::placeholder { color: var(--muted); opacity: 1; }
+  .title-input:focus { outline: none; border-bottom: 1.5px solid var(--ink); }
+  .title-edit .icon { color: var(--muted); }
+  .sub { font-size: 15px; color: var(--wine-2); margin: 6px 0 0; min-height: 1.5em; }
+
+  .sheet {
+    background: var(--paper);
+    border-radius: var(--r);
+    box-shadow: var(--lift);
+    overflow: hidden;
+  }
+  .items { list-style: none; margin: 0; padding: 0; }
+  .item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 56px;
+    padding: 8px 16px 8px 8px;
+    border-bottom: 1px solid var(--line);
+  }
+  .item[data-by="sagi"] { --by: var(--ink-sagi); }
+  .item[data-by="efrat"] { --by: var(--ink-efrat); }
+  .check {
+    width: 26px; height: 26px; flex: none;
+    border-radius: 50%;
+    border: 1.6px solid var(--by, var(--wine-2));
+    display: grid; place-items: center;
+    color: var(--paper);
+    transition: background-color 180ms var(--ease), transform 180ms var(--ease);
+  }
+  .check svg { width: 15px; height: 15px; fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-linejoin: round; opacity: 0; transform: scale(0.6); transition: opacity 160ms, transform 180ms var(--ease); }
+  .check:active { transform: scale(0.88); }
+  .done .check { background: var(--by, var(--wine-2)); }
+  .done .check svg { opacity: 1; transform: none; }
+  .bullet {
+    width: 26px; height: 26px; flex: none;
+    display: grid; place-items: center;
+  }
+  .grip + .text-wrap { cursor: auto; }
+  .bullet-heart { width: 26px; height: 15px; flex: none; }
+
+  /* editing */
+  .del.edit { width: 32px; }
+  .editing .by { display: none; }
+  .editing .edit { visibility: hidden; }
+  .edit-form { display: block; }
+  .edit-input {
+    width: 100%;
+    border: 0; border-bottom: 1.5px solid var(--ink);
+    background: transparent;
+    font-size: 17px; padding: 3px 0;
+    border-radius: 0;
+  }
+  .edit-input:focus { outline: none; }
+
+  /* ---------- movie search ---------- */
+  .search {
+    display: flex; align-items: center; gap: 8px;
+    height: 46px;
+    padding: 0 14px 0 6px;
+    margin-bottom: 22px;
+    background: var(--paper);
+    border-radius: 999px;
+    box-shadow: 0 1px 0 rgba(61, 26, 38, 0.06);
+    color: var(--muted);
+    transition: box-shadow 180ms var(--ease);
+  }
+  .search:focus-within { box-shadow: 0 0 0 2px var(--ink); color: var(--ink); }
+  .search input { flex: 1; min-width: 0; height: 100%; border: 0; background: transparent; font-size: 16px; color: var(--wine); }
+  .search input:focus { outline: none; }
+  .search input::placeholder { color: var(--muted); opacity: 1; }
+  .search input::-webkit-search-cancel-button { display: none; }
+  .search-clear { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 50%; color: var(--muted); }
+  .search-clear:hover { background: var(--paper-2); color: var(--wine); }
+  .search-miss {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px;
+    margin: -10px 4px 22px;
+    font-size: 15px; color: var(--wine-2);
+  }
+  .miss-add { font-weight: 600; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; padding: 4px 0; }
+  .text mark { background: color-mix(in srgb, var(--star) 28%, transparent); color: inherit; border-radius: 3px; padding: 0 1px; }
+
+  /* ---------- fridge notes ---------- */
+  .notes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 14px;
+    align-items: start;
+    margin-top: 34px;
+  }
+  .note {
+    position: relative;
+    padding: 22px 12px 12px;
+    background: var(--note);
+    color: var(--wine);
+    border-radius: 3px 3px 3px 16px;
+    box-shadow: 0 1px 0 rgba(61, 26, 38, 0.06), 0 14px 20px -14px rgba(61, 26, 38, 0.55);
+    transform: rotate(var(--tilt));
+  }
+  .note-date { --note: #f6d3d6; --tilt: 1.6deg; }   /* blush paper */
+  .note-food { --note: #f4e6ab; --tilt: -1.4deg; margin-top: 10px; }  /* butter paper */
+  .magnet {
+    position: absolute; top: -11px; left: 50%;
+    width: 26px; height: 26px; margin-left: -13px;
+    filter: drop-shadow(0 3px 2px rgba(61, 26, 38, 0.35));
+  }
+  .note-title { font-family: var(--serif); font-weight: 400; font-size: 20px; line-height: 1.15; margin: 0 0 8px; }
+  .slot { display: block; padding: 6px 0 2px; }
+  .slot + .slot { border-top: 1px dashed rgba(61, 26, 38, 0.28); margin-top: 6px; padding-top: 8px; }
+  .slot[data-p="sagi"] { --by: var(--ink-sagi); }
+  .slot[data-p="efrat"] { --by: var(--ink-efrat); }
+  .slot-who { display: inline-flex; align-items: center; gap: 4px; font-size: 13px; font-weight: 700; color: var(--by); }
+  .slot-who .animal { width: 17px; height: 17px; --sw: 6; }
+  .slot textarea, .slot-text {
+    display: block; width: 100%;
+    margin: 2px 0 0;
+    font-size: 15px; line-height: 1.4;
+    color: var(--by);
+    white-space: pre-wrap; overflow-wrap: anywhere;
+  }
+  .slot textarea {
+    border: 0; resize: none; overflow: hidden;
+    padding: 4px 6px; margin-inline: -6px; width: calc(100% + 12px);
+    min-height: 48px;
+    background: rgba(255, 255, 255, 0.32);
+    border-radius: 8px;
+    transition: background-color 180ms var(--ease);
+  }
+  .slot textarea::placeholder { color: color-mix(in srgb, var(--by) 55%, var(--note)); opacity: 1; }
+  .slot textarea:focus { outline: none; background: rgba(255, 255, 255, 0.6); }
+  .slot-text { min-height: 1.4em; padding: 4px 0; }
+  .slot-empty { color: var(--muted); font-size: 14px; }
+
+  /* next date: a single note, a little narrower than the page */
+  .notes-single { grid-template-columns: 1fr; width: min(100%, 300px); margin-inline: auto; }
+  .note-next { --note: #f8dcc4; --tilt: -1.3deg; padding-bottom: 14px; }  /* peach paper */
+  .next-text { font-family: var(--serif); font-size: 26px; line-height: 1.2; margin: 2px 0 6px; overflow-wrap: anywhere; }
+  .next-empty { color: var(--wine-2); margin: 0 0 4px; font-size: 15px; }
+  #page-dates .notes-single { margin: 12px auto 30px; }
+  .note-next { transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
+  .note-next.drop-ready {
+    transform: rotate(0deg) scale(1.04);
+    box-shadow: 0 0 0 2px var(--heart), 0 18px 28px -14px rgba(61, 26, 38, 0.6);
+  }
+  .next-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+  .next-slot { border-radius: 8px; transition: background-color 180ms var(--ease); }
+  .next-slot .next-text { font-size: 23px; margin: 2px 0 2px; color: var(--by); }
+  .next-slot.drop-here { background: rgba(255, 255, 255, 0.55); }
+  .next-clear { font-size: 14px; color: var(--wine-2); text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; }
+
+  /* the grip: a little cluster of dots in the writer's ink, the handle for dragging */
+  .grip {
+    width: 30px; height: 40px; flex: none;
+    margin-inline: -2px;
+    display: grid; place-items: center;
+    border-radius: 8px;
+    cursor: grab;
+    touch-action: none;
+  }
+  .grip:hover { background: var(--paper-2); }
+  .dots {
+    width: 10px; height: 16px;
+    background-image: radial-gradient(circle, var(--by, var(--wine-2)) 1.5px, transparent 1.8px);
+    background-size: 5px 5.33px;
+  }
+  .item.dragging { opacity: 0.45; }
+  body.is-dragging, body.is-dragging * { cursor: grabbing !important; user-select: none; -webkit-user-select: none; }
+  .drag-ghost {
+    position: fixed; left: 0; top: 0; z-index: 30;
+    margin: -52px 0 0 -40px;   /* sits above and beside the finger so it stays visible */
+    max-width: 240px;
+    padding: 10px 16px;
+    background: var(--paper);
+    border-radius: 999px;
+    border: 1.5px solid var(--by, var(--wine));
+    box-shadow: 0 16px 26px -12px rgba(61, 26, 38, 0.55);
+    font-size: 16px; font-weight: 600; color: var(--wine);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    pointer-events: none;
+  }
+  .drag-ghost[data-by="sagi"] { --by: var(--ink-sagi); }
+  .drag-ghost[data-by="efrat"] { --by: var(--ink-efrat); }
+
+  /* ---------- watched movies ---------- */
+  .watched { margin-top: 40px; }
+  .sub-head .page-title { font-size: 30px; }
+  .empty-seen { font-size: 19px; padding-bottom: 26px; }
+  .seen {
+    display: grid;
+    grid-template-columns: 26px 1fr 32px 36px;
+    column-gap: 12px;
+    row-gap: 6px;
+    padding: 12px 16px 14px 8px;
+  }
+  .seen .check { background: var(--by, var(--wine-2)); }
+  .seen .check svg { opacity: 1; transform: none; }
+  .seen .text-wrap { cursor: auto; }
+  .rates { grid-column: 2 / 5; display: flex; flex-direction: column; gap: 2px; }
+  .rate { display: flex; align-items: center; gap: 10px; min-height: 32px; font-size: 14px; }
+  .rate-who { display: inline-flex; align-items: center; gap: 4px; width: 62px; flex: none; font-weight: 600; }
+  .rate-who[data-p="sagi"] { color: var(--ink-sagi); }
+  .rate-who[data-p="efrat"] { color: var(--ink-efrat); }
+  .rate-who .animal { width: 18px; height: 18px; --sw: 6; }
+  .hearts { display: inline-flex; align-items: center; }
+  .rh { display: grid; place-items: center; width: 32px; height: 32px; }
+  .rh svg { width: 20px; height: 20px; fill: none; stroke: var(--star); stroke-width: 1.6; stroke-linejoin: round; opacity: 0.6; }
+  .rh.on svg { fill: var(--star); opacity: 1; }
+  button.rh { border-radius: 50%; transition: transform 160ms var(--ease); }
+  button.rh:active { transform: scale(0.85); }
+  .rate-none { color: var(--muted); }
+  .bullet::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--by, var(--wine-2)); }
+  .text-wrap { flex: 1; min-width: 0; cursor: pointer; padding: 4px 0; }
+  .text { font-size: 17px; overflow-wrap: anywhere; transition: color 200ms; }
+  .done .text { color: var(--muted); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--by, var(--muted)) 60%, transparent); }
+  .by {
+    flex: none;
+    display: inline-flex; align-items: center; gap: 4px;
+    font-size: 13px; font-weight: 600;
+    color: var(--by);
+    background: color-mix(in srgb, var(--by) 9%, var(--paper));
+    padding: 2px 8px 2px 6px;
+    border-radius: 999px;
+  }
+  .by .animal { width: 19px; height: 19px; --sw: 6; }
+  .done .by { opacity: 0.7; }
+  .del {
+    width: 36px; height: 36px; flex: none;
+    display: grid; place-items: center;
+    border-radius: 50%;
+    color: var(--muted);
+    transition: background-color 160ms, color 160ms;
+  }
+  .del:hover { background: var(--paper-2); color: var(--wine); }
+
+  .empty { padding: 26px 20px 8px; text-align: center; color: var(--wine-2); font-family: var(--serif); font-size: 22px; }
+
+  .add {
+    display: flex; align-items: center; gap: 10px;
+    padding: 6px 16px;
+    min-height: 58px;
+    color: var(--ink);
+  }
+  .add input {
+    flex: 1; min-width: 0;
+    border: 0; background: transparent;
+    font-size: 17px; padding: 10px 0;
+  }
+  .add input::placeholder { color: var(--muted); opacity: 1; }
+  .add input:focus { outline: none; }
+  .add:focus-within { background: color-mix(in srgb, var(--ink) 5%, var(--paper)); }
+  .add-btn {
+    width: 34px; height: 34px; flex: none; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--ink); color: var(--paper);
+    transition: transform 160ms var(--ease), opacity 160ms;
+  }
+  .add-btn:active { transform: scale(0.9); }
+  .add-btn .icon { width: 18px; height: 18px; stroke-width: 2; }
+
+  .foot { display: flex; justify-content: center; padding: 14px 0 0; }
+  .clear { font-size: 14px; color: var(--wine-2); padding: 8px 14px; border-radius: 999px; text-decoration: underline; text-underline-offset: 3px; }
+  .clear:hover { color: var(--wine); }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .item.new { animation: item-in 220ms var(--ease) both; }
+  }
+  @keyframes item-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- Floating bar ---------- */
+  .tabbar {
+    position: fixed;
+    inset-inline: 0;
+    bottom: var(--bar-gap);
+    margin: 0 auto;
+    width: min(calc(100% - 40px), 380px);
+    height: var(--bar-h);
+    padding: 6px;
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    background: var(--wine);
+    border-radius: 999px;
+    box-shadow: 0 20px 36px -16px rgba(61, 26, 38, 0.7);
+    z-index: 10;
+  }
+  .tab-glow {
+    position: absolute;
+    top: 6px; bottom: 6px;
+    inset-inline-start: 6px;
+    width: calc((100% - 12px) / 3);
+    border-radius: 999px;
+    background: var(--on-wine);
+    transform: translateX(calc(var(--i, 0) * -100%));
+    transition: transform 240ms var(--ease);
+  }
+  .tab {
+    position: relative;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
+    border-radius: 999px;
+    color: rgba(243, 226, 218, 0.78);
+    font-size: 13px; font-weight: 600;
+    transition: color 200ms var(--ease);
+  }
+  .tab .icon { width: 22px; height: 22px; }
+  .tab[aria-current="page"] { color: var(--wine); }
+  .tab:focus-visible { outline-color: var(--on-wine); outline-offset: -2px; }
+
+  /* ---------- Hearts ---------- */
+  .heart { width: 1em; height: 1em; fill: var(--heart); stroke: none; flex: none; }
+  .heart.line { fill: none; stroke: var(--heart); stroke-width: 1.8; }
+  #landing .wrap { position: relative; }
+  .scatter { position: absolute; inset: 0; pointer-events: none; }
+  .scatter .heart {
+    position: absolute;
+    inset-inline-start: var(--x); top: var(--y);
+    width: var(--s); height: var(--s);
+    transform: rotate(var(--r));
+    opacity: 0.85;
+  }
+  .pair, .date, .summary { position: relative; }
+  .and { position: relative; width: max-content; margin-inline: auto; }
+  .and .heart { position: absolute; width: 26px; height: 26px; top: -6px; inset-inline-end: -22px; transform: rotate(14deg); }
+  .mark { display: flex; align-items: center; gap: 6px; }
+  .mark .heart { width: 15px; height: 15px; }
+  .empty .heart { width: 18px; height: 18px; vertical-align: -2px; margin-inline-start: 6px; }
+  .float-heart {
+    position: fixed; width: 22px; height: 22px; pointer-events: none; z-index: 20;
+    animation: float-up 900ms var(--ease) forwards;
+  }
+  @keyframes float-up {
+    0% { opacity: 0; transform: translateY(0) scale(0.4); }
+    20% { opacity: 1; transform: translateY(-8px) scale(1.1); }
+    100% { opacity: 0; transform: translateY(-70px) scale(0.9) rotate(-12deg); }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .beat { animation: beat 700ms var(--ease) 1100ms both; transform-origin: center; }
+  }
+  @keyframes beat {
+    0% { transform: rotate(14deg) scale(0); }
+    45% { transform: rotate(14deg) scale(1.25); }
+    70% { transform: rotate(14deg) scale(0.92); }
+    100% { transform: rotate(14deg) scale(1); }
+  }
+
+  @media (min-width: 700px) {
+    .wrap { padding-top: 48px; }
+    .portrait { width: 160px; height: 160px; }
+    .portrait svg { width: 124px; height: 124px; }
+    .person-name { font-size: 68px; }
+  }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <symbol id="monkey" viewBox="0 0 120 120">
+      <circle class="paper" cx="25" cy="58" r="12" pathLength="1"/>
+      <circle class="paper" cx="95" cy="58" r="12" pathLength="1"/>
+      <circle class="tint" cx="25" cy="58" r="5" pathLength="1"/>
+      <circle class="tint" cx="95" cy="58" r="5" pathLength="1"/>
+      <circle class="paper" cx="60" cy="58" r="33" pathLength="1"/>
+      <path class="tint" pathLength="1" d="M60 50C52 37 35 40 36 54c1 8 5 10 3 16-2 12 9 19 21 19s23-7 21-19c-2-6 2-8 3-16 1-14-16-17-24-4Z"/>
+      <path pathLength="1" d="M53 27c3-6 6-6 8 0 2-6 5-6 8-1"/>
+      <circle class="solid" cx="50" cy="56" r="3.4"/>
+      <circle class="solid" cx="70" cy="56" r="3.4"/>
+      <circle class="solid" cx="56" cy="70" r="1.6"/>
+      <circle class="solid" cx="64" cy="70" r="1.6"/>
+      <path pathLength="1" d="M51 77q9 7 18 0"/>
+    </symbol>
+    <symbol id="elephant" viewBox="0 0 120 120">
+      <path class="tint" pathLength="1" d="M44 42C26 28 5 40 9 62c3 17 21 22 34 12"/>
+      <path class="tint" pathLength="1" d="M76 42c18-14 39-2 35 20-3 17-21 22-34 12"/>
+      <circle class="paper" cx="60" cy="56" r="25" pathLength="1"/>
+      <path class="paper" pathLength="1" d="M52 70c-2 20 6 32 18 30 7-1 7-9 1-9-5 0-5-7-5-21"/>
+      <path pathLength="1" d="M45 47c3-4 8-5 11-3M75 47c-3-4-8-5-11-3"/>
+      <circle class="solid" cx="50" cy="56" r="3.2"/>
+      <circle class="solid" cx="70" cy="56" r="3.2"/>
+      <path pathLength="1" d="M55 82h6M54 89h8"/>
+    </symbol>
+    <symbol id="i-home" viewBox="0 0 24 24"><path d="M4 10.5 12 4l8 6.5V20a1 1 0 0 1-1 1h-4.5v-6h-5v6H5a1 1 0 0 1-1-1v-9.5Z"/></symbol>
+    <symbol id="i-date" viewBox="0 0 24 24"><path d="M6 3h5l-.4 4.5A2.6 2.6 0 0 1 8.5 10a2.6 2.6 0 0 1-2.1-2.5L6 3ZM8.5 10v8M6 21h5M13 3h5l-.4 4.5a2.6 2.6 0 0 1-2.1 2.5 2.6 2.6 0 0 1-2.1-2.5L13 3ZM15.5 10v8M13 21h5"/></symbol>
+    <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></symbol>
+    <symbol id="star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3.2Z"/></symbol>
+    <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.6-4.7-9.4-9.4C1.3 8.2 3.4 4.5 7.1 4.5c2 0 3.6 1.1 4.9 3 1.3-1.9 2.9-3 4.9-3 3.7 0 5.8 3.7 4.5 7.1C19.6 16.3 12 21 12 21Z"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
+    <symbol id="i-pen" viewBox="0 0 24 24"><path d="M4 20h4L19 9l-4-4L4 16v4ZM13.5 6.5l4 4"/></symbol>
+    <symbol id="i-swap" viewBox="0 0 24 24"><path d="M7 7h11l-3-3M17 17H6l3 3"/></symbol>
+  </defs>
+</svg>
+
+<section id="gate">
+  <div class="wrap gate-wrap">
+    <p class="mark gate-mark"><span class="s">שגיא</span><svg class="heart" aria-label="ו"><use href="#heart"/></svg><span class="e">אפרת</span></p>
+    <h1 id="gate-title">מתחברים…</h1>
+    <form class="gate-note" id="join-form" hidden>
+      <svg class="heart magnet" aria-hidden="true"><use href="#heart"/></svg>
+      <p class="gate-text">הטלפון הזה עוד לא מחובר לרשימות שלנו. את הקוד מקלידים רק פעם אחת.</p>
+      <input id="code" autocomplete="off" maxlength="24" placeholder="קוד" aria-label="קוד כניסה">
+      <button class="gate-btn" type="submit">חיבור הטלפון</button>
+      <p class="gate-error" id="join-error" role="alert" hidden></p>
+    </form>
+    <p class="gate-msg" id="gate-msg"></p>
+  </div>
+</section>
+
+<section id="landing" aria-label="מי נכנס" hidden>
+  <div class="wrap">
+    <div class="scatter" aria-hidden="true">
+      <svg class="heart" style="--x:12%;--y:14%;--s:14px;--r:-14deg"><use href="#heart"/></svg>
+      <svg class="heart line" style="--x:80%;--y:44%;--s:20px;--r:12deg"><use href="#heart"/></svg>
+      <svg class="heart" style="--x:18%;--y:56%;--s:10px;--r:8deg"><use href="#heart"/></svg>
+      <svg class="heart line" style="--x:30%;--y:88%;--s:16px;--r:-10deg"><use href="#heart"/></svg>
+      <svg class="heart" style="--x:86%;--y:86%;--s:12px;--r:16deg"><use href="#heart"/></svg>
+    </div>
+    <p class="date" id="today"></p>
+    <div class="pair">
+      <button class="person sagi drawn" data-user="sagi" aria-label="כניסה בתור שגיא">
+        <span class="portrait"><svg class="animal" aria-hidden="true"><use href="#monkey"/></svg></span>
+        <span><span class="person-name">שגיא</span><span class="person-hint">כניסה בתור שגיא</span></span>
+      </button>
+      <p class="and" aria-hidden="true">&amp;<svg class="heart beat"><use href="#heart"/></svg></p>
+      <button class="person efrat drawn" data-user="efrat" aria-label="כניסה בתור אפרת">
+        <span class="portrait"><svg class="animal" aria-hidden="true"><use href="#elephant"/></svg></span>
+        <span><span class="person-name">אפרת</span><span class="person-hint">כניסה בתור אפרת</span></span>
+      </button>
+    </div>
+    <p class="summary" id="summary"></p>
+  </div>
+</section>
+
+<section id="main" hidden>
+  <div class="wrap">
+    <header class="top">
+      <p class="mark"><span class="s">שגיא</span><svg class="heart" aria-label="ו"><use href="#heart"/></svg><span class="e">אפרת</span></p>
+      <button class="who" id="who" aria-label="החלפת משתמש">
+        <svg class="animal" aria-hidden="true"><use id="who-animal" href="#monkey"/></svg>
+        <span id="who-name">שגיא</span>
+        <svg class="icon" aria-hidden="true" style="width:16px;height:16px;color:var(--muted)"><use href="#i-swap"/></svg>
+      </button>
+    </header>
+
+    <div class="page" id="page-meal" data-list="meal">
+      <div class="page-head">
+        <p class="kicker">מצרכים לארוחה הקרובה</p>
+        <label class="title-edit">
+          <input class="page-title title-input" id="meal-title" placeholder="איזו ארוחה?" aria-label="שם הארוחה, אפשר לשנות" autocomplete="off" enterkeyhint="done">
+          <svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg>
+        </label>
+        <p class="sub" data-count></p>
+      </div>
+      <div class="sheet" data-sheet></div>
+      <!-- two notes on the fridge; in RTL the first one hangs on the right -->
+      <div class="notes" data-notes></div>
+    </div>
+
+    <div class="page" id="page-dates" data-list="dates" hidden>
+      <div class="notes notes-single" data-next></div>
+      <div class="page-head">
+        <p class="kicker">רעיונות שנאספים לאט</p>
+        <h1 class="page-title">הדייטים שלנו</h1>
+        <p class="sub" data-count></p>
+      </div>
+      <div class="sheet" data-sheet></div>
+    </div>
+
+    <div class="page" id="page-movies" data-list="movies" hidden>
+      <div class="search" role="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" id="movie-search" placeholder="חיפוש סרט בשתי הרשימות" aria-label="חיפוש סרט בשתי הרשימות" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" id="movie-search-clear" type="button" aria-label="ניקוי החיפוש" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="search-miss" id="movie-miss" hidden></div>
+      <div class="page-head">
+        <p class="kicker">לערבים על הספה</p>
+        <h1 class="page-title">סרטים שצריך לראות</h1>
+        <p class="sub" data-count></p>
+      </div>
+      <div class="sheet" data-sheet></div>
+      <section class="watched" data-watched aria-label="סרטים שראינו כבר"></section>
+    </div>
+  </div>
+
+  <nav class="tabbar" aria-label="רשימות">
+    <span class="tab-glow" aria-hidden="true"></span>
+    <button class="tab" data-tab="meal"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>דף בית</button>
+    <button class="tab" data-tab="dates"><svg class="icon" aria-hidden="true"><use href="#i-date"/></svg>דייטים</button>
+    <button class="tab" data-tab="movies"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>סרטים</button>
+  </nav>
+</section>
+
+<script type="module">
+import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
+import { getAuth, signInAnonymously, onAuthStateChanged } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js';
+import { getDatabase, ref, onValue, get, set, update } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js';
+
+/* Same Firebase project as the household lists app; this app keeps to its own branch, se/,
+   with its own two device slots (se/slots/s1, s2) and its data under se/data. */
+const FIREBASE_CONFIG = {
+  apiKey: 'AIzaSyBbzlUxrbACGI042-W8ubC4f1pT2lphWls',
+  authDomain: 'reshimot-habayit.firebaseapp.com',
+  databaseURL: 'https://reshimot-habayit-default-rtdb.europe-west1.firebasedatabase.app',
+  projectId: 'reshimot-habayit',
+  storageBucket: 'reshimot-habayit.firebasestorage.app',
+  messagingSenderId: '588278941419',
+  appId: '1:588278941419:web:e5980b5cb3b6028b9a20ae'
+};
+const SLOTS = ['s1', 's2'];
+
+const $ = s => document.querySelector(s);
+const PEOPLE = { sagi: 'שגיא', efrat: 'אפרת' };
+const ANIMAL = { sagi: 'monkey', efrat: 'elephant' };
+const ORDER = ['meal', 'dates', 'movies'];
+const LISTS = {
+  meal:   { add: 'מה צריך לקנות?', empty: 'עוד לא כתבנו מה לקנות', done: 'קנינו', one: 'מצרך אחד לקנות', many: n => `${n} מצרכים לקנות`, all: 'קנינו הכול' },
+  dates:  { add: 'רעיון לדייט', empty: 'לאן נצא בפעם הבאה?', bullets: true, done: '', one: 'רעיון אחד', many: n => `${n} רעיונות`, all: '' },
+  movies: { add: 'שם של סרט', empty: 'מה נראה הערב?', watched: true, done: 'ראינו', one: 'סרט אחד ברשימה', many: n => `${n} סרטים ברשימה`, all: 'ראינו את כולם' },
+};
+
+// storage keys share an origin with the other apps on GitHub Pages, so everything is prefixed
+const DATA_KEY = 'se-lists';   // last copy of the shared lists, so the app opens without reception
+const TAB_KEY = 'se-tab';
+const ACCESS_KEY = 'se-access'; // the uid this phone knows holds a slot
+const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const store = (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+
+/* ---------- data ----------
+   Kept in Firebase under se/data: {meal|dates|movies}/items/{iid} = {text, done, by, t}, plus notes and picks.
+   Every change writes only the field it touched, so two phones editing at once never overwrite each other. */
+const clampRate = n => Math.max(0, Math.min(5, Math.round(+n) || 0));
+function normalize(v) {
+  const out = {};
+  for (const id of ORDER) {
+    const l = (v && v[id]) || {};
+    const items = {};
+    for (const iid in (l.items || {})) {
+      const it = l.items[iid] || {};
+      // a tick or rating that raced a delete on the other phone leaves a stub with no text: not an item
+      if (!it.text) continue;
+      items[iid] = { text: it.text || '', done: !!it.done && !LISTS[id].bullets, by: it.by || '', t: it.t || 0 };
+      if (LISTS[id].watched) {
+        // w: when it moved to "watched"; rate: each of us 1-5, 0 = not rated yet
+        const r = it.rate || {};
+        items[iid].w = it.w || 0;
+        items[iid].rate = { sagi: clampRate(r.sagi), efrat: clampRate(r.efrat) };
+      }
+    }
+    out[id] = { title: l.title || '', items };
+    // dates: the one option we picked for next time, and who picked it
+    // each of us picks separately: next = { sagi: itemId | '', efrat: itemId | '' }; an old single pick {id, by} carries over
+    if (id === 'dates') {
+      const nx = l.next || {};
+      const was = nx.id && PEOPLE[nx.by] ? { [nx.by]: nx.id } : nx;
+      out[id].next = { sagi: items[was.sagi] ? was.sagi : '', efrat: items[was.efrat] ? was.efrat : '' };
+    }
+  }
+  if (!(v && v.meal && 'title' in v.meal)) out.meal.title = 'ארוחת שישי';
+  // fridge notes: each of us has our own line on each note, so nobody overwrites the other
+  const n = (v && v.notes) || {};
+  out.notes = {};
+  for (const k of ['date', 'food']) out.notes[k] = { sagi: String((n[k] || {}).sagi || ''), efrat: String((n[k] || {}).efrat || '') };
+  return out;
+}
+let lists;
+try { lists = normalize(JSON.parse(read(DATA_KEY))); } catch (e) { lists = normalize(null); }
+const cache = () => store(DATA_KEY, JSON.stringify(lists));
+const stable = v => v && typeof v === 'object'
+  ? '{' + Object.keys(v).sort().map(k => JSON.stringify(k) + ':' + stable(v[k])).join(',') + '}'
+  : JSON.stringify(v);
+
+// write one spot under se/data (null deletes it); the local copy was already changed by the caller
+let db = null;
+const warn = e => console.warn('save failed', e);
+function put(path, value) {
+  cache();
+  if (db) set(ref(db, 'se/data/' + path), value === undefined ? null : value).catch(warn);
+}
+function patch(path, values) {
+  cache();
+  if (db) update(ref(db, 'se/data/' + path), values).catch(warn);
+}
+
+let user = null; // always open on the two names
+let tab = ORDER.includes(read(TAB_KEY)) ? read(TAB_KEY) : 'meal';
+
+const sortedItems = l => Object.entries(l.items).map(([id, it]) => ({ id, ...it })).sort((a, b) => a.t - b.t);
+const openCount = id => Object.values(lists[id].items).filter(i => !i.done).length;
+
+function countLabel(id) {
+  const all = Object.values(lists[id].items).length;
+  const open = openCount(id);
+  const c = LISTS[id];
+  if (!all) return '';
+  if (!open) return c.all;
+  return open === 1 ? c.one : c.many(open);
+}
+
+/* ---------- screens ---------- */
+function screen(name) {
+  for (const s of ['gate', 'landing', 'main']) $('#' + s).hidden = s !== name;
+}
+function gateMessage(title, msg, showForm = false) {
+  screen('gate');
+  $('#gate-title').textContent = title;
+  $('#gate-msg').textContent = msg || '';
+  $('#join-form').hidden = !showForm;
+  if (showForm) $('#code').focus();
+}
+
+function renderLanding() {
+  const parts = [];
+  const m = openCount('meal'), d = openCount('dates'), f = openCount('movies');
+  if (m) parts.push(m === 1 ? 'מצרך אחד' : `${m} מצרכים`);
+  if (d) parts.push(d === 1 ? 'דייט אחד' : `${d} דייטים`);
+  if (f) parts.push(f === 1 ? 'סרט אחד' : `${f} סרטים`);
+  $('#summary').textContent = parts.length ? 'מחכים לנו: ' + parts.join(' · ') : 'הרשימות ריקות, אפשר להתחיל';
+}
+
+function enter(p) {
+  user = p;
+  document.body.dataset.user = p;
+  $('#who-name').textContent = PEOPLE[p];
+  $('#who-animal').setAttribute('href', '#' + ANIMAL[p]);
+  screen('main');
+  // on the way in the bar's highlight should already sit on the tab, not slide there
+  const glow = $('.tab-glow');
+  glow.style.transition = 'none';
+  showTab(tab);
+  void glow.offsetWidth;
+  glow.style.transition = '';
+}
+function leave() {
+  user = null;
+  delete document.body.dataset.user;
+  screen('landing');
+  renderLanding();
+}
+
+/* ---------- lists ---------- */
+function itemHTML(it, fresh, bullets) {
+  const who = PEOPLE[it.by];
+  // a bulleted list is a pool of options: nothing to tick off, just a dot in the writer's ink
+  const mark = bullets
+    ? `<button class="grip" aria-label="גרירה לדייט הבא: ${esc(it.text)}">${Object.values(lists.dates.next).includes(it.id)
+      ? '<svg class="heart bullet-heart" aria-hidden="true"><use href="#heart"/></svg>'
+      : '<span class="dots" aria-hidden="true"></span>'}</button>`
+    : `<button class="check" role="checkbox" aria-checked="${it.done}" aria-label="סימון ${esc(it.text)}" data-act="toggle">
+      <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+    </button>`;
+  return `<li class="item${it.done && !bullets ? ' done' : ''}${fresh ? ' new' : ''}" data-item="${it.id}" data-by="${esc(it.by)}">
+    ${mark}
+    <span class="text-wrap"${bullets ? '' : ' data-act="toggle"'}><span class="text">${hl(it.text)}</span></span>
+    ${who ? `<span class="by" title="נוסף על ידי ${who}"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[it.by]}"/></svg>${who}</span>` : ''}
+    <button class="del edit" aria-label="עריכת ${esc(it.text)}" data-act="edit"><svg class="icon"><use href="#i-pen"/></svg></button>
+    <button class="del" aria-label="מחיקת ${esc(it.text)}" data-act="del"><svg class="icon"><use href="#i-x"/></svg></button>
+  </li>`;
+}
+
+/* a watched movie: tap the filled circle to send it back, and a row of hearts from each of us */
+function rateHTML(it, p) {
+  const v = it.rate[p];
+  const who = `<span class="rate-who" data-p="${p}"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[p]}"/></svg>${PEOPLE[p]}</span>`;
+  if (p !== user) {
+    const hearts = v
+      ? `<span class="hearts" role="img" aria-label="${v} מתוך 5">${[1, 2, 3, 4, 5].map(n => `<span class="rh${n <= v ? ' on' : ''}"><svg aria-hidden="true"><use href="#star"/></svg></span>`).join('')}</span>`
+      : `<span class="rate-none">טרם דורג</span>`;
+    return `<div class="rate">${who}${hearts}</div>`;
+  }
+  const btns = [1, 2, 3, 4, 5].map(n => `<button class="rh${n <= v ? ' on' : ''}" data-act="rate" data-v="${n}" aria-pressed="${n === v}" aria-label="${n} מתוך 5"><svg aria-hidden="true"><use href="#star"/></svg></button>`).join('');
+  return `<div class="rate mine">${who}<span class="hearts" role="group" aria-label="הדירוג שלך">${btns}</span></div>`;
+}
+function watchedHTML(it, fresh) {
+  return `<li class="item seen${fresh ? ' new' : ''}" data-item="${it.id}" data-by="${esc(it.by)}">
+    <button class="check" role="checkbox" aria-checked="true" aria-label="החזרה לסרטים שצריך לראות: ${esc(it.text)}" data-act="toggle">
+      <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
+    </button>
+    <span class="text-wrap"><span class="text">${hl(it.text)}</span></span>
+    <button class="del edit" aria-label="עריכת ${esc(it.text)}" data-act="edit"><svg class="icon"><use href="#i-pen"/></svg></button>
+    <button class="del" aria-label="מחיקת ${esc(it.text)}" data-act="del"><svg class="icon"><use href="#i-x"/></svg></button>
+    <div class="rates">${rateHTML(it, 'sagi')}${rateHTML(it, 'efrat')}</div>
+  </li>`;
+}
+
+/* ---------- movie search ---------- */
+let movieRaw = '', movieQuery = '', hlQuery = '';
+// item text, with the searched part marked
+function hl(t) {
+  const i = hlQuery ? t.toLowerCase().indexOf(hlQuery) : -1;
+  if (i < 0) return esc(t);
+  return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + hlQuery.length)) + '</mark>' + esc(t.slice(i + hlQuery.length));
+}
+function setMovieSearch(v, freshId) {
+  movieRaw = v.trim();
+  movieQuery = movieRaw.toLowerCase();
+  if ($('#movie-search').value !== v) $('#movie-search').value = v;
+  $('#movie-search-clear').hidden = !v;
+  renderList('movies', freshId);
+}
+$('#movie-search').addEventListener('input', e => setMovieSearch(e.target.value));
+$('#movie-search').addEventListener('keydown', e => { if (e.key === 'Escape') setMovieSearch(''); if (e.key === 'Enter') e.target.blur(); });
+$('#movie-search-clear').addEventListener('click', () => { setMovieSearch(''); $('#movie-search').focus(); });
+
+function renderList(id, freshId) {
+  const page = document.querySelector(`.page[data-list="${id}"]`);
+  const all = sortedItems(lists[id]);
+  const c = LISTS[id];
+  // movies: what we watched leaves the list for its own section, newest first; the search narrows both
+  hlQuery = c.watched ? movieQuery : '';
+  const hit = it => !hlQuery || it.text.toLowerCase().includes(hlQuery);
+  const allSeen = c.watched ? all.filter(i => i.done).sort((a, b) => b.w - a.w) : [];
+  const seen = allSeen.filter(hit);
+  const items = c.watched ? all.filter(i => !i.done && hit(i)) : [...all.filter(i => !i.done), ...all.filter(i => i.done)];
+  if (c.watched) {
+    const noHit = '<p class="empty empty-seen">אין כאן תוצאות</p>';
+    page.querySelector('[data-watched]').innerHTML = `
+      <div class="page-head sub-head"><h2 class="page-title">סרטים שראינו כבר</h2><p class="sub">${allSeen.length ? (allSeen.length === 1 ? 'סרט אחד' : `${allSeen.length} סרטים`) : ''}</p></div>
+      <div class="sheet">${seen.length ? `<ul class="items">${seen.map(it => watchedHTML(it, it.id === freshId)).join('')}</ul>` : hlQuery ? noHit : `<p class="empty empty-seen">מה שנסמן למעלה יגיע לכאן</p>`}</div>`;
+    const miss = $('#movie-miss');
+    miss.hidden = !hlQuery || items.length || seen.length;
+    if (!miss.hidden) miss.innerHTML = `<span>"${esc(movieQuery)}" לא נמצא באף רשימה</span><button class="miss-add" data-act="add-search">הוספה לסרטים שצריך לראות</button>`;
+  }
+  // an update from the other phone must not wipe what is being typed in the add field
+  const a = document.activeElement;
+  const typing = a && a.closest('.add') && page.contains(a) ? { value: a.value, s: a.selectionStart, e: a.selectionEnd } : null;
+  page.querySelector('[data-sheet]').innerHTML = `
+    ${items.length ? '' : hlQuery ? '<p class="empty">אין כאן תוצאות</p>' : `<p class="empty">${c.empty}<svg class="heart" aria-hidden="true"><use href="#heart"/></svg></p>`}
+    <ul class="items">${items.map(it => itemHTML(it, it.id === freshId, c.bullets)).join('')}</ul>
+    <form class="add" data-act="add">
+      <input name="t" placeholder="${c.add}" autocomplete="off" enterkeyhint="enter" aria-label="${c.add}">
+      <button class="add-btn" type="submit" aria-label="הוספה"><svg class="icon"><use href="#i-plus"/></svg></button>
+    </form>`;
+  page.querySelector('[data-count]').textContent = countLabel(id);
+  let foot = page.querySelector('.foot');
+  if (!foot) { page.querySelector('[data-sheet]').insertAdjacentHTML('afterend', '<div class="foot"><button class="clear" data-act="clear"></button></div>'); foot = page.querySelector('.foot'); }
+  foot.hidden = c.watched || !all.some(i => i.done);
+  foot.querySelector('.clear').textContent = `ניקוי מה ש${c.done}`;
+  if (id === 'dates') renderNext();
+  if (typing) {
+    const inp = page.querySelector('.add input');
+    inp.value = typing.value;
+    inp.focus({ preventScroll: true });
+    try { inp.setSelectionRange(typing.s, typing.e); } catch (e) {}
+  }
+}
+
+/* ---------- fridge notes ---------- */
+const NOTES = {
+  date: { title: 'הזמנה לדייט', mine: 'לאן נצא? מתי?' },
+  food: { title: 'מה בא לי לאכול היום', mine: 'בא לי…' },
+};
+const growArea = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
+function renderNotes() {
+  const box = $('[data-notes]');
+  // while typing on a note, only the other person's lines are refreshed
+  if (box.contains(document.activeElement) && document.activeElement.tagName === 'TEXTAREA') {
+    for (const k in NOTES) for (const p of ['sagi', 'efrat']) {
+      const el = p === user ? null : box.querySelector(`[data-note="${k}"] [data-p="${p}"] .slot-text`);
+      if (el) el.innerHTML = lists.notes[k][p] ? esc(lists.notes[k][p]) : '<span class="slot-empty">עוד ריק</span>';
+    }
+    return;
+  }
+  box.innerHTML = Object.entries(NOTES).map(([k, n]) => `
+    <article class="note note-${k}" data-note="${k}">
+      <svg class="heart magnet" aria-hidden="true"><use href="#heart"/></svg>
+      <h2 class="note-title">${n.title}</h2>
+      ${['sagi', 'efrat'].map(p => {
+        const who = `<span class="slot-who"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[p]}"/></svg>${PEOPLE[p]}</span>`;
+        const text = lists.notes[k][p];
+        return p === user
+          ? `<label class="slot" data-p="${p}">${who}<textarea rows="2" placeholder="${n.mine}" aria-label="${n.title}: השורה של ${PEOPLE[p]}">${esc(text)}</textarea></label>`
+          : `<div class="slot" data-p="${p}">${who}<p class="slot-text">${text ? esc(text) : '<span class="slot-empty">עוד ריק</span>'}</p></div>`;
+      }).join('')}
+    </article>`).join('');
+  box.querySelectorAll('textarea').forEach(growArea);
+}
+// a note line is saved a moment after typing stops, and right away when leaving it
+let noteTimer, notePending = null;
+const saveNote = () => {
+  clearTimeout(noteTimer);
+  if (!notePending) return;
+  put(`notes/${notePending}/${user}`, lists.notes[notePending][user]);
+  notePending = null;
+};
+$('[data-notes]').addEventListener('input', e => {
+  const ta = e.target.closest('textarea');
+  if (!ta) return;
+  const k = ta.closest('[data-note]').dataset.note;
+  if (notePending && notePending !== k) saveNote();
+  lists.notes[k][user] = ta.value;
+  notePending = k;
+  growArea(ta);
+  clearTimeout(noteTimer);
+  noteTimer = setTimeout(saveNote, 400);
+});
+$('[data-notes]').addEventListener('focusout', saveNote);
+
+/* ---------- next date: each of us drags one pick from the dates list ---------- */
+function renderNext() {
+  const l = lists.dates;
+  const any = Object.keys(l.items).length;
+  const slot = p => {
+    const it = l.items[l.next[p]];
+    const mine = p === user;
+    const empty = mine ? (any ? 'גוררים לכאן רעיון מהרשימה' : 'קודם מוסיפים רעיונות לרשימה') : 'עוד אין בחירה';
+    return `<div class="slot next-slot${mine ? ' mine' : ''}" data-p="${p}">
+      <div class="next-foot">
+        <span class="slot-who"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[p]}"/></svg>הבחירה של ${PEOPLE[p]}</span>
+        ${mine && it ? `<button class="next-clear" data-next-clear>ביטול</button>` : ''}
+      </div>
+      ${it ? `<p class="next-text">${esc(it.text)}</p>` : `<p class="next-empty">${empty}</p>`}
+    </div>`;
+  };
+  $('[data-next]').innerHTML = `<article class="note note-next" id="next-note">
+    <svg class="heart magnet" aria-hidden="true"><use href="#heart"/></svg>
+    <h2 class="note-title">הדייט הבא</h2>
+    ${slot('sagi')}${slot('efrat')}
+  </article>`;
+}
+// only your own line changes: a drop or a cancel never touches the other person's pick
+function pickNext(iid) {
+  lists.dates.next[user] = iid || '';
+  put(`dates/next/${user}`, lists.dates.next[user]);
+  renderList('dates');
+}
+$('[data-next]').addEventListener('click', e => { if (e.target.closest('[data-next-clear]')) pickNext(null); });
+
+/* ---------- drag a date idea onto the note ----------
+   the grip (the dots) starts a drag; the idea stays on the list, only a copy floats under the finger */
+(() => {
+  let drag = null;
+  const overNote = (x, y) => {
+    const r = $('#next-note').getBoundingClientRect();
+    return x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12;
+  };
+  // near the top or bottom edge the page scrolls by itself, so the note is reachable from a long list
+  const autoScroll = () => {
+    if (!drag) return;
+    const edge = 90, h = window.innerHeight;
+    const dy = drag.y < edge ? -(edge - drag.y) / 6 : drag.y > h - edge - 90 ? (drag.y - (h - edge - 90)) / 6 : 0;
+    if (dy) { window.scrollBy(0, dy); mark(); }
+    drag.raf = requestAnimationFrame(autoScroll);
+  };
+  const mark = () => {
+    const on = overNote(drag.x, drag.y);
+    $('#next-note').classList.toggle('drop-ready', on);
+    $(`#next-note .next-slot[data-p="${user}"]`).classList.toggle('drop-here', on); // shows which line it lands on
+  };
+  const end = drop => {
+    if (!drag) return;
+    cancelAnimationFrame(drag.raf);
+    drag.ghost.remove();
+    drag.li.classList.remove('dragging');
+    document.body.classList.remove('is-dragging');
+    const hit = drop && overNote(drag.x, drag.y), iid = drag.li.dataset.item;
+    drag = null;
+    if (hit) pickNext(iid); else $('#next-note').classList.remove('drop-ready');
+  };
+  $('#page-dates').addEventListener('pointerdown', e => {
+    const grip = e.target.closest('.grip');
+    if (!grip || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    const li = grip.closest('[data-item]');
+    try { grip.setPointerCapture(e.pointerId); } catch (err) {} // keeps the moves coming even off the page
+    const ghost = document.createElement('div');
+    ghost.className = 'drag-ghost';
+    ghost.dataset.by = li.dataset.by;
+    ghost.textContent = lists.dates.items[li.dataset.item].text;
+    document.body.append(ghost);
+    li.classList.add('dragging');
+    document.body.classList.add('is-dragging');
+    drag = { li, ghost, x: e.clientX, y: e.clientY, raf: 0 };
+    ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    drag.raf = requestAnimationFrame(autoScroll);
+  });
+  $('#page-dates').addEventListener('pointermove', e => {
+    if (!drag) return;
+    drag.x = e.clientX; drag.y = e.clientY;
+    drag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
+    mark();
+  });
+  $('#page-dates').addEventListener('pointerup', () => end(true));
+  $('#page-dates').addEventListener('pointercancel', () => end(false));
+  // keyboard: Enter or Space on the grip picks it straight away
+  $('#page-dates').addEventListener('click', e => {
+    const grip = e.target.closest('.grip');
+    if (grip && e.detail === 0) pickNext(grip.closest('[data-item]').dataset.item);
+  });
+})();
+
+function showTab(next, enterX) {
+  tab = next;
+  store(TAB_KEY, tab);
+  const i = ORDER.indexOf(tab);
+  $('.tabbar').style.setProperty('--i', i);
+  document.querySelectorAll('.tab').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
+  for (const id of ORDER) $('#page-' + id).hidden = id !== tab;
+  if (tab === 'meal') { $('#meal-title').value = lists.meal.title; renderNotes(); }
+  renderList(tab);
+  const el = $('#page-' + tab);
+  el.classList.remove('slide');
+  el.style.transition = el.style.transform = el.style.opacity = '';
+  if (enterX) {
+    el.style.setProperty('--enter-x', enterX + 'px');
+    void el.offsetWidth;
+    el.classList.add('slide');
+  }
+  window.scrollTo(0, 0);
+}
+
+/* ---------- swipe between pages ----------
+   RTL: the next page sits to the left, so dragging right moves forward. */
+let swiping = false; // true while a committed swipe is changing the page; tab taps wait for it
+// the slide-in animation holds its end state, and an animation beats the inline transform a drag sets,
+// so it is dropped as soon as it finishes
+document.querySelectorAll('.page').forEach(p => p.addEventListener('animationend', () => p.classList.remove('slide')));
+(() => {
+  const main = $('#main');
+  let sx = 0, sy = 0, st = 0, dx = 0, axis = null, el = null, active = false;
+  const neighbor = d => ORDER[ORDER.indexOf(tab) + (d > 0 ? 1 : -1)];
+  const snapBack = () => {
+    if (!el) return;
+    const page = el;
+    page.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1)';
+    page.style.transform = '';
+    setTimeout(() => { if (!active) page.style.transition = ''; }, 220);
+  };
+  main.addEventListener('touchstart', e => {
+    if (e.touches.length > 1) { // a second finger: let go cleanly instead of freezing mid-drag
+      if (active && axis === 'x') snapBack();
+      active = false;
+      return;
+    }
+    const typing = e.target.closest('input, textarea') === document.activeElement;
+    if (swiping || typing || e.target.closest('.tabbar, .grip')) { active = false; return; }
+    active = true; axis = null; dx = 0;
+    sx = e.touches[0].clientX; sy = e.touches[0].clientY; st = Date.now();
+    el = $('#page-' + tab);
+    el.classList.remove('slide');
+  }, { passive: true });
+  main.addEventListener('touchmove', e => {
+    if (!active) return;
+    dx = e.touches[0].clientX - sx;
+    const dy = e.touches[0].clientY - sy;
+    if (!axis && (Math.abs(dx) > 10 || Math.abs(dy) > 10)) axis = Math.abs(dx) > Math.abs(dy) * 1.2 ? 'x' : 'y';
+    if (axis !== 'x') return;
+    const move = neighbor(dx) ? dx : dx * 0.25;
+    el.style.transition = 'none';
+    el.style.transform = `translateX(${move}px)`;
+  }, { passive: true });
+  const end = () => {
+    if (!active || axis !== 'x') { active = false; return; }
+    active = false;
+    const next = neighbor(dx), page = el;
+    const flick = Math.abs(dx) > 30 && Math.abs(dx) / (Date.now() - st) > 0.4;
+    if (next && (Math.abs(dx) > 70 || flick)) {
+      swiping = true;
+      const dir = Math.sign(dx);
+      page.style.transition = 'transform 200ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms';
+      page.style.transform = `translateX(${dir * window.innerWidth}px)`;
+      page.style.opacity = '0';
+      setTimeout(() => {
+        page.style.transition = page.style.transform = page.style.opacity = '';
+        showTab(next, -dir * 60);
+        swiping = false;
+      }, 180);
+    } else snapBack();
+  };
+  main.addEventListener('touchend', end);
+  // the system took the touch (a notification, an OS gesture): never change page on that
+  main.addEventListener('touchcancel', () => { if (active && axis === 'x') snapBack(); active = false; });
+})();
+
+/* ---------- events ---------- */
+document.querySelectorAll('.person').forEach(b => b.addEventListener('click', () => enter(b.dataset.user)));
+$('#who').addEventListener('click', leave);
+document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () => {
+  if (swiping) return;
+  const from = ORDER.indexOf(tab), to = ORDER.indexOf(b.dataset.tab);
+  if (from !== to) showTab(b.dataset.tab, to > from ? -60 : 60);
+}));
+
+$('#main').addEventListener('click', e => {
+  const el = e.target.closest('[data-act]');
+  const page = e.target.closest('.page');
+  if (!el || !page) return;
+  const id = page.dataset.list, l = lists[id];
+  const li = el.closest('[data-item]');
+  const act = el.dataset.act;
+  if (act === 'toggle' && li) {
+    const it = l.items[li.dataset.item];
+    it.done = !it.done;
+    if (LISTS[id].watched) {
+      // a movie moves between "to watch" and "watched" instead of greying out; ratings stay if it comes back
+      if (it.done) it.w = Date.now();
+      patch(`${id}/items/${li.dataset.item}`, { done: it.done, w: it.w });
+      renderList(id, li.dataset.item);
+      return;
+    }
+    put(`${id}/items/${li.dataset.item}/done`, it.done);
+    li.classList.toggle('done', it.done);
+    li.querySelector('.check').setAttribute('aria-checked', it.done);
+    page.querySelector('[data-count]').textContent = countLabel(id);
+    page.querySelector('.foot').hidden = !Object.values(l.items).some(i => i.done);
+  } else if (act === 'rate' && li) {
+    // tapping the heart you already gave clears your rating
+    const it = l.items[li.dataset.item], v = +el.dataset.v;
+    it.rate[user] = it.rate[user] === v ? 0 : v;
+    put(`${id}/items/${li.dataset.item}/rate/${user}`, it.rate[user]);
+    renderList(id);
+    // keyboard users keep their place; a finger tap needs no focus ring
+    const again = page.querySelector(`[data-item="${li.dataset.item}"] [data-v="${v}"]`);
+    if (again && e.detail === 0) again.focus({ preventScroll: true });
+  } else if (act === 'edit' && li) {
+    startEdit(li, l.items[li.dataset.item]);
+  } else if (act === 'del' && li) {
+    const iid = li.dataset.item;
+    delete l.items[iid];
+    put(`${id}/items/${iid}`, null);
+    if (l.next) for (const p in l.next) if (l.next[p] === iid) { l.next[p] = ''; put(`dates/next/${p}`, ''); } // a picked date is gone
+    renderList(id);
+  } else if (act === 'clear') {
+    const gone = {};
+    for (const iid in l.items) if (l.items[iid].done) { delete l.items[iid]; gone[iid] = null; }
+    patch(`${id}/items`, gone);
+    renderList(id);
+  } else if (act === 'add-search' && movieRaw) {
+    // not on either list: add what was searched, then show the full lists again
+    const iid = newId();
+    l.items[iid] = { text: movieRaw, done: false, by: user, t: Date.now(), w: 0, rate: { sagi: 0, efrat: 0 } };
+    put(`movies/items/${iid}`, l.items[iid]);
+    setMovieSearch('', iid);
+  }
+});
+
+/* ---------- editing an item in place ----------
+   the text turns into a field; Enter or leaving the field saves, Escape cancels, an emptied field keeps the old text */
+function startEdit(li, it) {
+  if (!it || li.classList.contains('editing')) return;
+  li.classList.add('editing');
+  li.querySelector('.text-wrap').outerHTML = `<form class="text-wrap edit-form" data-edit="${li.dataset.item}">
+    <input class="edit-input" value="${esc(it.text)}" aria-label="עריכת הפריט" autocomplete="off" enterkeyhint="done"></form>`;
+  const inp = li.querySelector('.edit-input');
+  inp.focus();
+  inp.setSelectionRange(inp.value.length, inp.value.length);
+}
+function finishEdit(form, keep) {
+  if (!form.isConnected || form.dataset.closed) return; // Enter and the blur that follows must not both run
+  form.dataset.closed = '1';
+  const id = form.closest('.page').dataset.list, it = lists[id].items[form.dataset.edit];
+  const v = form.querySelector('.edit-input').value.trim();
+  if (keep && it && v && v !== it.text) { it.text = v; put(`${id}/items/${form.dataset.edit}/text`, v); }
+  renderList(id);
+}
+$('#main').addEventListener('focusout', e => {
+  const f = e.target.closest && e.target.closest('.edit-form');
+  if (f) finishEdit(f, true);
+});
+$('#main').addEventListener('keydown', e => {
+  const f = e.key === 'Escape' && e.target.closest('.edit-form');
+  if (f) finishEdit(f, false);
+});
+
+$('#main').addEventListener('submit', e => {
+  e.preventDefault();
+  const form = e.target;
+  if (form.classList.contains('edit-form')) { finishEdit(form, true); return; }
+  const id = form.closest('.page').dataset.list;
+  const text = form.t.value.trim();
+  if (!text) { form.t.focus(); return; }
+  const iid = newId();
+  lists[id].items[iid] = { text, done: false, by: user, t: Date.now() };
+  if (LISTS[id].watched) Object.assign(lists[id].items[iid], { w: 0, rate: { sagi: 0, efrat: 0 } });
+  put(`${id}/items/${iid}`, lists[id].items[iid]);
+  const btn = form.querySelector('.add-btn').getBoundingClientRect();
+  if (LISTS[id].watched && movieQuery) setMovieSearch(''); // a search would hide the movie just added
+  renderList(id, iid);
+  document.querySelector(`.page[data-list="${id}"] .add input`).focus({ preventScroll: true });
+  // a little heart rises from the + button
+  if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    document.body.insertAdjacentHTML('beforeend', `<svg class="heart float-heart" aria-hidden="true" style="left:${btn.left + btn.width / 2 - 11}px;top:${btn.top - 4}px"><use href="#heart"/></svg>`);
+    const h = document.body.lastElementChild;
+    h.addEventListener('animationend', () => h.remove());
+  }
+});
+
+let titleTimer;
+const saveTitle = () => { clearTimeout(titleTimer); put('meal/title', lists.meal.title); };
+$('#meal-title').addEventListener('input', e => {
+  lists.meal.title = e.target.value;
+  clearTimeout(titleTimer);
+  titleTimer = setTimeout(saveTitle, 400);
+});
+$('#meal-title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
+$('#meal-title').addEventListener('blur', saveTitle);
+
+/* ---------- sync: the other phone's changes come in here ---------- */
+function renderFromRemote() {
+  if (!$('#landing').hidden) return renderLanding();
+  if ($('#main').hidden || !user) return;
+  const page = $('#page-' + tab);
+  // don't pull the rug out mid-edit or mid-drag; finishing either renders the latest lists anyway
+  if (!page.querySelector('.edit-form') && !document.body.classList.contains('is-dragging')) renderList(tab);
+  if (tab === 'meal') {
+    if (document.activeElement !== $('#meal-title')) $('#meal-title').value = lists.meal.title;
+    renderNotes();
+  }
+}
+
+let started = false;
+function startSync() {
+  if (started) return;
+  started = true;
+  if (!user) { screen('landing'); renderLanding(); }
+  onValue(ref(db, 'se/data'), snap => {
+    const incoming = normalize(snap.val());
+    if (stable(incoming) === stable(lists)) return; // our own change echoing back
+    lists = incoming;
+    cache();
+    renderFromRemote();
+  }, () => {
+    // the slot was freed in the console: this phone is out
+    store(ACCESS_KEY, null);
+    store(DATA_KEY, null);
+    gateMessage('אין גישה', 'הטלפון הזה כבר לא מחובר לרשימות');
+  });
+}
+
+/* ---------- firebase: sign in, check this phone holds one of the two slots ---------- */
+let uid, online = false, retryWhenOnline = false;
+const denied = e => /permission/i.test(String(e && (e.code || e.message)));
+
+async function checkAccess() {
+  try {
+    await get(ref(db, 'se/data/ok'));
+    store(ACCESS_KEY, uid);
+    startSync();
+  } catch (e) {
+    if (denied(e)) gateMessage('קוד כניסה', '', true);
+    else { retryWhenOnline = true; gateMessage('אין חיבור', 'נמשיך לבד כשהאינטרנט יחזור'); }
+  }
+}
+
+$('#join-form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const code = $('#code').value.trim();
+  const err = $('#join-error');
+  if (!code) return;
+  err.hidden = true;
+  const noNet = 'אין חיבור לאינטרנט, נסו שוב בעוד רגע';
+  if (!online) { err.textContent = noNet; err.hidden = false; return; } // set() would wait forever offline
+  const btn = $('#join-form button');
+  btn.disabled = true;
+  let netError = false;
+  for (const slot of SLOTS) {
+    try {
+      await set(ref(db, 'se/slots/' + slot), { uid, code, at: Date.now() });
+      btn.disabled = false;
+      store(ACCESS_KEY, uid);
+      startSync();
+      return;
+    } catch (e2) { if (!denied(e2)) netError = true; /* taken or wrong code: try the next slot */ }
+  }
+  btn.disabled = false;
+  err.textContent = netError ? noNet : 'הקוד שגוי, או ששני טלפונים כבר מחוברים';
+  err.hidden = false;
+});
+
+$('#today').textContent = new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long' }).format(new Date());
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+
+// a phone that got in before opens straight to its last copy of the lists, even without reception
+if (read(ACCESS_KEY)) { screen('landing'); renderLanding(); }
+
+const fbApp = initializeApp(FIREBASE_CONFIG);
+const auth = getAuth(fbApp);
+db = getDatabase(fbApp);
+onValue(ref(db, '.info/connected'), s => {
+  online = !!s.val();
+  if (online && retryWhenOnline) { retryWhenOnline = false; checkAccess(); }
+});
+onAuthStateChanged(auth, u => {
+  if (!u) {
+    signInAnonymously(auth).catch(() => gateMessage('אין חיבור', 'צריך אינטרנט כדי להתחבר בפעם הראשונה'));
+    return;
+  }
+  uid = u.uid;
+  if (read(ACCESS_KEY) === uid) startSync();
+  else checkAccess();
+});
+</script>
+</body>
+</html>

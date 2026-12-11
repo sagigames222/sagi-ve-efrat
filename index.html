@@ -1288,6 +1288,7 @@ $('#main').addEventListener('submit', e => {
   const id = form.closest('.page').dataset.list;
   const text = form.t.value.trim();
   if (!text) { form.t.focus(); return; }
+  form.t.value = ''; // before the re-render, which keeps whatever is still in a focused add field
   const iid = newId();
   lists[id].items[iid] = { text, done: false, by: user, t: Date.now() };
   if (LISTS[id].watched) Object.assign(lists[id].items[iid], { w: 0, rate: { sagi: 0, efrat: 0 } });

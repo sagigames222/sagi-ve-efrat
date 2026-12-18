@@ -499,6 +499,59 @@
   }
   @keyframes item-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
 
+  /* ---------- trips map ---------- */
+  .place {
+    display: inline-flex; align-items: center; gap: 4px;
+    min-height: 32px; margin-bottom: -6px;
+    font-size: 14px; color: var(--muted);
+  }
+  .place .icon { width: 17px; height: 17px; }
+  .place.set { color: var(--wine); font-weight: 600; }
+  .place.set .icon { color: var(--heart); }
+  .trip-map { margin-top: 40px; }
+  .map-card {
+    position: relative; isolation: isolate; overflow: hidden;
+    height: 400px; border-radius: var(--r);
+    background: var(--paper-2); box-shadow: var(--lift);
+  }
+  #trip-map { position: absolute; inset: 0; z-index: 0; } /* z-index: keeps Leaflet's own layers under the button */
+  /* the card is a picture of the map: the whole of it opens the big one, and swiping over it still turns the page */
+  .map-open { position: absolute; inset: 0; width: 100%; z-index: 1; display: flex; align-items: flex-end; justify-content: flex-end; padding: 14px; border-radius: var(--r); }
+  .map-open:focus-visible { outline-offset: -4px; }
+  .map-open span { background: var(--wine); color: var(--on-wine); font-weight: 600; font-size: 15px; padding: 8px 18px; border-radius: 999px; }
+  .map-off { display: none; position: absolute; inset: 0; place-content: center; text-align: center; padding: 20px; color: var(--wine-2); font-family: var(--serif); font-size: 22px; }
+  .map-card.off .map-off { display: grid; }
+  .map-card.off .map-open { display: none; }
+  #map-dialog {
+    width: 100%; height: 100dvh; max-width: none; max-height: none;
+    margin: 0; padding: 0; border: 0;
+    background: var(--rose); color: var(--wine);
+  }
+  #map-dialog[open] { display: flex; flex-direction: column; }
+  .map-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: calc(10px + env(safe-area-inset-top)) 20px 10px; }
+  .map-bar h2 { margin: 0; font-family: var(--serif); font-weight: 400; font-size: 26px; line-height: 1.15; min-width: 0; overflow-wrap: anywhere; }
+  .map-bar button { width: 44px; height: 44px; flex: none; display: grid; place-items: center; border-radius: 50%; background: var(--paper); }
+  #big-map { flex: 1; min-height: 0; background: var(--paper-2); }
+  .map-foot { padding: 12px 20px calc(14px + env(safe-area-inset-bottom)); }
+  .map-foot p { margin: 0; font-size: 15px; color: var(--wine-2); }
+  .legend { display: flex; gap: 20px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 15px; }
+  .legend .pin { width: 18px; height: 24px; }
+  .map-actions { display: flex; align-items: center; gap: 12px; margin-top: 10px; }
+  .map-actions .gate-btn { flex: 1; }
+  .map-actions .gate-btn:disabled { opacity: 0.45; cursor: default; }
+  .pin { display: block; width: 30px; height: 40px; fill: var(--heart); stroke: var(--paper); stroke-width: 1.5; }
+  .pin.did { fill: var(--wine); }
+  .pin .in { fill: var(--paper); stroke: none; }
+  /* the ids win over leaflet.css, which loads later */
+  #trip-map, #big-map { font-family: var(--ui); }
+  .leaflet-tile-pane { filter: sepia(0.22) saturate(0.85); }
+  #big-map .leaflet-popup-content-wrapper { border-radius: var(--r); background: var(--paper); color: var(--wine); }
+  #big-map .leaflet-popup-tip { background: var(--paper); }
+  #big-map .leaflet-popup-content { margin: 12px 16px; direction: rtl; text-align: right; font-size: 15px; }
+  .pop-name { display: block; font-size: 17px; font-weight: 600; overflow-wrap: anywhere; }
+  .pop-move { min-height: 36px; text-decoration: underline; text-underline-offset: 3px; color: var(--wine-2); }
+
   /* ---------- Floating bar ---------- */
   .tabbar {
     position: fixed;
@@ -615,7 +668,10 @@
     <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3.2Z"/></symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.6-4.7-9.4-9.4C1.3 8.2 3.4 4.5 7.1 4.5c2 0 3.6 1.1 4.9 3 1.3-1.9 2.9-3 4.9-3 3.7 0 5.8 3.7 4.5 7.1C19.6 16.3 12 21 12 21Z"/></symbol>
+    <symbol id="pin-next" viewBox="0 0 30 40"><path d="M15 38.5S2 24 2 14.5a13 13 0 0 1 26 0C28 24 15 38.5 15 38.5Z"/><path class="in" d="M15 21s-6.2-3.8-6.2-7.6a3.3 3.3 0 0 1 6.2-1.6 3.3 3.3 0 0 1 6.2 1.6C21.2 17.2 15 21 15 21Z"/></symbol>
+    <symbol id="pin-did" viewBox="0 0 30 40"><path d="M15 38.5S2 24 2 14.5a13 13 0 0 1 26 0C28 24 15 38.5 15 38.5Z"/><path class="in" d="m15 7.6 2 4.3 4.7.6-3.5 3.2.9 4.7-4.1-2.3-4.1 2.3.9-4.7-3.5-3.2 4.7-.6Z"/></symbol>
     <symbol id="i-trip" viewBox="0 0 24 24"><path d="M2.5 19.5 9 8l4 7 2.5-4 6 8.5h-19ZM7 11.6l2 1.6 1.9-1.8"/><circle cx="17.5" cy="6" r="1.8"/></symbol>
+    <symbol id="i-pin" viewBox="0 0 24 24"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11Z"/><circle cx="12" cy="10" r="2.4"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
@@ -728,6 +784,14 @@
         <p class="sub" data-count></p>
       </div>
       <div class="sheet" data-sheet></div>
+      <section class="trip-map" aria-labelledby="trip-map-title">
+        <div class="page-head sub-head"><h2 class="page-title" id="trip-map-title">המפה שלנו</h2><p class="sub" id="trip-map-sub"></p></div>
+        <div class="map-card">
+          <div id="trip-map" dir="ltr" inert></div>
+          <button class="map-open" id="map-open" type="button"><span>פתיחת המפה</span></button>
+          <p class="map-off">המפה צריכה אינטרנט</p>
+        </div>
+      </section>
       <section class="watched" data-watched aria-label="מסלולים שכבר טיילנו"></section>
     </div>
   </div>
@@ -740,6 +804,26 @@
     <button class="tab" data-tab="trips"><svg class="icon" aria-hidden="true"><use href="#i-trip"/></svg>טיולים</button>
   </nav>
 </section>
+
+<dialog id="map-dialog" aria-labelledby="map-title">
+  <div class="map-bar">
+    <h2 id="map-title"></h2>
+    <button id="map-close" type="button" aria-label="סגירת המפה"><svg class="icon"><use href="#i-x"/></svg></button>
+  </div>
+  <div id="big-map" dir="ltr"></div>
+  <div class="map-foot">
+    <div id="map-view">
+      <div class="legend"><span><svg class="pin" viewBox="0 0 30 40" aria-hidden="true"><use href="#pin-next"/></svg>המסלול הבא</span><span><svg class="pin did" viewBox="0 0 30 40" aria-hidden="true"><use href="#pin-did"/></svg>כבר טיילנו</span></div>
+    </div>
+    <div id="map-pick">
+      <p>מתקרבים עם שתי אצבעות ונוגעים במקום. אפשר גם לגרור את הסיכה.</p>
+      <div class="map-actions">
+        <button class="gate-btn" id="map-save" type="button">שמירת המיקום</button>
+        <button class="clear" id="map-remove" type="button">הסרה מהמפה</button>
+      </div>
+    </div>
+  </div>
+</dialog>
 
 <script type="module">
 import { initializeApp } from 'https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js';
@@ -769,7 +853,7 @@ const LISTS = {
     watched: { title: 'סרטים שראינו כבר', one: 'סרט אחד', many: n => `${n} סרטים`, to: 'לסרטים שצריך לראות' } },
   // watched: a ticked item moves to a second list on the page, where each of us rates it
   trips:  { add: 'המסלול הבא', empty: 'לאן מטיילים?', done: 'טיילנו', one: 'מסלול אחד מחכה', many: n => `${n} מסלולים מחכים`, all: 'טיילנו בכולם',
-    watched: { title: 'מסלולים שכבר טיילנו', one: 'מסלול אחד', many: n => `${n} מסלולים`, to: 'למסלולים הבאים' } },
+    watched: { title: 'מסלולים שכבר טיילנו', one: 'מסלול אחד', many: n => `${n} מסלולים`, to: 'למסלולים הבאים' }, map: true },
 };
 
 // storage keys share an origin with the other apps on GitHub Pages, so everything is prefixed
@@ -784,9 +868,14 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 /* ---------- data ----------
-   Kept in Firebase under data: {meal|dates|movies|trips}/items/{iid} = {text, done, by, t}, plus notes and picks.
+   Kept in Firebase under data: {meal|dates|movies|trips}/items/{iid} = {text, done, by, t}, plus notes, picks and trip places.
    Every change writes only the field it touched, so two phones editing at once never overwrite each other. */
 const clampRate = n => Math.max(0, Math.min(5, Math.round(+n) || 0));
+const MAP_BOX = [[29, 33.7], [33.8, 36.4]]; // Israel with a margin: the map does not leave it, nor do the pins
+function place(p) {
+  const lat = p && p.lat, lng = p && p.lng;
+  return typeof lat === 'number' && typeof lng === 'number' && lat >= MAP_BOX[0][0] && lat <= MAP_BOX[1][0] && lng >= MAP_BOX[0][1] && lng <= MAP_BOX[1][1] ? { lat, lng } : null;
+}
 function normalize(v) {
   const out = {};
   for (const id of ORDER) {
@@ -803,6 +892,7 @@ function normalize(v) {
         items[iid].w = it.w || 0;
         items[iid].rate = { sagi: clampRate(r.sagi), efrat: clampRate(r.efrat) };
       }
+      if (LISTS[id].map) items[iid].pos = place(it.pos);
     }
     out[id] = { title: l.title || '', items };
     // dates: the one option we picked for next time, and who picked it
@@ -898,6 +988,13 @@ function leave() {
 }
 
 /* ---------- lists ---------- */
+const newItem = (id, text) => ({
+  text, done: false, by: user, t: Date.now(),
+  ...(LISTS[id].watched && { w: 0, rate: { sagi: 0, efrat: 0 } }),
+  ...(LISTS[id].map && { pos: null }),
+});
+// trips only: under the name, where it is
+const placeHTML = it => !('pos' in it) ? '' : `<br><button class="place${it.pos ? ' set' : ''}" data-act="place" aria-label="${it.pos ? 'הצגה על המפה' : 'סימון על המפה'}: ${esc(it.text)}"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>${it.pos ? 'על המפה' : 'סימון על המפה'}</button>`;
 function itemHTML(it, fresh, bullets) {
   const who = PEOPLE[it.by];
   // a bulleted list is a pool of options: nothing to tick off, just a dot in the writer's ink
@@ -910,7 +1007,7 @@ function itemHTML(it, fresh, bullets) {
     </button>`;
   return `<li class="item${it.done && !bullets ? ' done' : ''}${fresh ? ' new' : ''}" data-item="${it.id}" data-by="${esc(it.by)}">
     ${mark}
-    <span class="text-wrap"${bullets ? '' : ' data-act="toggle"'}><span class="text">${hl(it.text)}</span></span>
+    <span class="text-wrap"${bullets ? '' : ' data-act="toggle"'}><span class="text">${hl(it.text)}</span>${placeHTML(it)}</span>
     ${who ? `<span class="by" title="נוסף על ידי ${who}"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[it.by]}"/></svg>${who}</span>` : ''}
     <button class="del edit" aria-label="עריכת ${esc(it.text)}" data-act="edit"><svg class="icon"><use href="#i-pen"/></svg></button>
     <button class="del" aria-label="מחיקת ${esc(it.text)}" data-act="del"><svg class="icon"><use href="#i-x"/></svg></button>
@@ -935,7 +1032,7 @@ function watchedHTML(it, fresh, to) {
     <button class="check" role="checkbox" aria-checked="true" aria-label="החזרה ${to}: ${esc(it.text)}" data-act="toggle">
       <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
     </button>
-    <span class="text-wrap"><span class="text">${hl(it.text)}</span></span>
+    <span class="text-wrap"><span class="text">${hl(it.text)}</span>${placeHTML(it)}</span>
     <button class="del edit" aria-label="עריכת ${esc(it.text)}" data-act="edit"><svg class="icon"><use href="#i-pen"/></svg></button>
     <button class="del" aria-label="מחיקת ${esc(it.text)}" data-act="del"><svg class="icon"><use href="#i-x"/></svg></button>
     <div class="rates">${rateHTML(it, 'sagi')}${rateHTML(it, 'efrat')}</div>
@@ -999,6 +1096,7 @@ function renderList(id, freshId) {
   foot.hidden = c.watched || !all.some(i => i.done);
   foot.querySelector('.clear').textContent = `ניקוי מה ש${c.done}`;
   if (id === 'dates') renderNext();
+  if (c.map) renderTripMap();
   if (typing) {
     const inp = page.querySelector('.add input');
     inp.value = typing.value;
@@ -1006,6 +1104,103 @@ function renderList(id, freshId) {
     try { inp.setSelectionRange(typing.s, typing.e); } catch (e) {}
   }
 }
+
+/* ---------- trips map ----------
+   Leaflet with OpenStreetMap tiles, loaded the first time the trips page opens. A small still map on the page,
+   and a full-screen one for looking around (picking = '') or for marking where a route is (picking = its id). */
+const ISRAEL = [[29.45, 34.2], [33.35, 35.9]];
+const LEAFLET = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+let leaflet = null, smallMap = null, bigMap = null, picking = '', picked = null;
+function loadLeaflet() {
+  // integrity: the browser refuses the files if they are not exactly this release
+  const add = (tag, props) => new Promise((ok, no) => document.head.append(Object.assign(document.createElement(tag), { crossOrigin: 'anonymous', onload: ok, onerror: no, ...props })));
+  leaflet = leaflet || Promise.all([
+    add('link', { rel: 'stylesheet', integrity: 'sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=', href: LEAFLET + '.css' }),
+    add('script', { integrity: 'sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=', src: LEAFLET + '.js' }),
+  ]).catch(e => { leaflet = null; throw e; }); // no reception: try again next time
+  return leaflet;
+}
+function makeMap(el, options) {
+  const map = L.map(el, { maxBounds: MAP_BOX, minZoom: 6, zoomControl: false, ...options });
+  map.attributionControl.setPrefix(false);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 18, attribution: '&copy; <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>' }).addTo(map);
+  map.pins = L.layerGroup().addTo(map);
+  return map;
+}
+const pinIcon = (done, w = 30) => L.divIcon({ className: '', iconSize: [w, w * 4 / 3], iconAnchor: [w / 2, w * 4 / 3], popupAnchor: [0, -w * 1.2],
+  html: `<svg class="pin${done ? ' did' : ''}" style="width:${w}px;height:${w * 4 / 3}px" viewBox="0 0 30 40"><use href="#pin-${done ? 'did' : 'next'}"/></svg>` });
+const placed = () => sortedItems(lists.trips).filter(it => it.pos);
+
+async function renderTripMap() {
+  const n = placed().length;
+  $('#trip-map-sub').textContent = !n ? 'מסמנים מסלול והוא יופיע כאן' : n === 1 ? 'מסלול אחד על המפה' : `${n} מסלולים על המפה`;
+  const card = $('.map-card');
+  try { await loadLeaflet(); } catch (e) { card.classList.add('off'); return; }
+  card.classList.remove('off');
+  if (!card.offsetWidth) return; // left the page meanwhile: a hidden map has no size
+  smallMap = smallMap || makeMap($('#trip-map'), { zoomSnap: 0.25, dragging: false, touchZoom: false, scrollWheelZoom: false, doubleClickZoom: false, boxZoom: false, keyboard: false });
+  smallMap.invalidateSize({ animate: false });
+  smallMap.fitBounds(ISRAEL, { animate: false });
+  smallMap.pins.clearLayers();
+  for (const it of placed()) L.marker(it.pos, { icon: pinIcon(it.done, 22), interactive: false }).addTo(smallMap.pins);
+  if ($('#map-dialog').open && !picking) drawBigPins(); // the other phone marked something while we look
+}
+
+function drawBigPins() {
+  const was = bigMap.openPin;
+  bigMap.pins.clearLayers();
+  for (const it of placed()) {
+    const m = L.marker(it.pos, { icon: pinIcon(it.done), title: it.text, alt: it.text }).addTo(bigMap.pins);
+    m.bindPopup(`<b class="pop-name">${esc(it.text)}</b>${it.done ? 'כבר טיילנו' : 'המסלול הבא'}<br><button class="pop-move" data-move="${it.id}">שינוי המיקום</button>`, { closeButton: false });
+    m.on('popupopen', () => { bigMap.openPin = it.id; });
+    m.on('popupclose', () => { if (bigMap.openPin === it.id) bigMap.openPin = ''; });
+    if (it.id === was) m.openPopup();
+  }
+}
+function setPicked(at) {
+  picked = place({ lat: +at.lat.toFixed(5), lng: +at.lng.toFixed(5) }) || picked;
+  bigMap.pins.clearLayers();
+  if (picked) L.marker(picked, { icon: pinIcon((lists.trips.items[picking] || {}).done, 36), draggable: true, autoPan: true }).on('dragend', e => setPicked(e.target.getLatLng())).addTo(bigMap.pins);
+  $('#map-save').disabled = !picked;
+}
+// iid: the route to mark (pick) or to show (its bubble opens); none = all of them
+async function openMap(iid, pick) {
+  try { await loadLeaflet(); } catch (e) { $('.map-card').classList.add('off'); $('.map-card').scrollIntoView({ block: 'center' }); return; }
+  const it = iid && lists.trips.items[iid];
+  if (iid && !it) return;
+  picking = pick ? iid : '';
+  picked = null;
+  $('#map-title').textContent = pick ? `איפה ${it.text}?` : 'המפה שלנו';
+  $('#map-view').hidden = !!pick;
+  $('#map-pick').hidden = !pick;
+  $('#map-remove').hidden = !(it && it.pos);
+  $('#map-save').disabled = true;
+  if (!$('#map-dialog').open) $('#map-dialog').showModal();
+  if (!bigMap) {
+    bigMap = makeMap($('#big-map'));
+    bigMap.on('click', e => { if (picking) setPicked(e.latlng); });
+  }
+  bigMap.closePopup();
+  bigMap.invalidateSize({ animate: false });
+  bigMap.pins.clearLayers();
+  if (it && it.pos) bigMap.setView(it.pos, 12, { animate: false });
+  else if (!pick && placed().length) bigMap.fitBounds(placed().map(p => [p.pos.lat, p.pos.lng]), { padding: [50, 60], maxZoom: 11, animate: false });
+  else bigMap.fitBounds(ISRAEL, { animate: false });
+  bigMap.openPin = pick ? '' : iid || '';
+  if (!pick) drawBigPins();
+  else if (it.pos) setPicked(it.pos);
+}
+function savePlace(pos) {
+  const it = lists.trips.items[picking]; // the other phone may have deleted it meanwhile
+  if (it) { it.pos = pos; put(`trips/items/${picking}/pos`, pos); }
+  $('#map-dialog').close();
+}
+$('#map-open').addEventListener('click', () => openMap());
+$('#map-close').addEventListener('click', () => $('#map-dialog').close());
+$('#map-save').addEventListener('click', () => savePlace(picked));
+$('#map-remove').addEventListener('click', () => savePlace(null));
+$('#big-map').addEventListener('click', e => { const b = e.target.closest('[data-move]'); if (b) openMap(b.dataset.move, true); });
+$('#map-dialog').addEventListener('close', () => { picking = ''; if (!$('#main').hidden) renderList('trips'); });
 
 /* ---------- fridge notes ---------- */
 const NOTES = {
@@ -1274,6 +1469,8 @@ $('#main').addEventListener('click', e => {
     // keyboard users keep their place; a finger tap needs no focus ring
     const again = page.querySelector(`[data-item="${li.dataset.item}"] [data-v="${v}"]`);
     if (again && e.detail === 0) again.focus({ preventScroll: true });
+  } else if (act === 'place' && li) {
+    openMap(li.dataset.item, !l.items[li.dataset.item].pos);
   } else if (act === 'edit' && li) {
     startEdit(li, l.items[li.dataset.item]);
   } else if (act === 'del' && li) {
@@ -1293,7 +1490,7 @@ $('#main').addEventListener('click', e => {
   } else if (act === 'add-search' && search[id]) {
     // not on either list: add what was searched, then show the full lists again
     const iid = newId();
-    l.items[iid] = { text: search[id], done: false, by: user, t: Date.now(), w: 0, rate: { sagi: 0, efrat: 0 } };
+    l.items[iid] = newItem(id, search[id]);
     put(`${id}/items/${iid}`, l.items[iid]);
     setSearch(id, '', iid);
   }
@@ -1336,8 +1533,7 @@ $('#main').addEventListener('submit', e => {
   if (!text) { form.t.focus(); return; }
   form.t.value = ''; // before the re-render, which keeps whatever is still in a focused add field
   const iid = newId();
-  lists[id].items[iid] = { text, done: false, by: user, t: Date.now() };
-  if (LISTS[id].watched) Object.assign(lists[id].items[iid], { w: 0, rate: { sagi: 0, efrat: 0 } });
+  lists[id].items[iid] = newItem(id, text);
   put(`${id}/items/${iid}`, lists[id].items[iid]);
   const btn = form.querySelector('.add-btn').getBoundingClientRect();
   if (search[id]) setSearch(id, ''); // a search would hide the item just added

@@ -61,7 +61,7 @@
     color: var(--wine);
     -webkit-tap-highlight-color: transparent;
   }
-  button, input { font: inherit; color: inherit; }
+  button, input, textarea { font: inherit; color: inherit; }
   button { cursor: pointer; background: none; border: 0; padding: 0; }
   :focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; border-radius: 8px; }
   [hidden] { display: none !important; }
@@ -331,7 +331,6 @@
     transform: rotate(var(--tilt));
   }
   .note-date { --note: #f6d3d6; --tilt: 1.6deg; }   /* blush paper */
-  .note-food { --note: #f4e6ab; --tilt: -1.4deg; margin-top: 10px; }  /* butter paper */
   .magnet {
     position: absolute; top: -11px; left: 50%;
     width: 26px; height: 26px; margin-left: -13px;
@@ -364,12 +363,12 @@
   .slot-text { min-height: 1.4em; padding: 4px 0; }
   .slot-empty { color: var(--muted); font-size: 14px; }
 
-  /* next date: a single note, a little narrower than the page */
-  .notes-single { grid-template-columns: 1fr; width: min(100%, 300px); margin-inline: auto; }
+  /* dates page: the invitation and the next date, side by side on top */
   .note-next { --note: #f8dcc4; --tilt: -1.3deg; padding-bottom: 14px; }  /* peach paper */
   .next-text { font-family: var(--serif); font-size: 26px; line-height: 1.2; margin: 2px 0 6px; overflow-wrap: anywhere; }
   .next-empty { color: var(--wine-2); margin: 0 0 4px; font-size: 15px; }
-  #page-dates .notes-single { margin: 12px auto 30px; }
+  #page-dates .notes { margin: 12px 0 34px; }
+  .next-foot { flex-wrap: wrap; }
   .note-next { transition: transform 200ms var(--ease), box-shadow 200ms var(--ease); }
   .note-next.drop-ready {
     transform: rotate(0deg) scale(1.04);
@@ -377,7 +376,7 @@
   }
   .next-foot { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
   .next-slot { border-radius: 8px; transition: background-color 180ms var(--ease); }
-  .next-slot .next-text { font-size: 23px; margin: 2px 0 2px; color: var(--by); }
+  .next-slot .next-text { font-size: 22px; margin: 2px 0 2px; color: var(--by); }
   .next-slot.drop-here { background: rgba(255, 255, 255, 0.55); }
   .next-clear { font-size: 14px; color: var(--wine-2); text-decoration: underline; text-underline-offset: 3px; padding: 6px 2px; }
 
@@ -498,6 +497,25 @@
     .item.new { animation: item-in 220ms var(--ease) both; }
   }
   @keyframes item-in { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+  /* ---------- dishes ---------- */
+  .dishes { margin-top: 40px; }
+  .dishes .sub { min-height: 0; }
+  .new-dish .grip { color: var(--heart); }
+  .new-dish .grip .icon { width: 20px; height: 20px; stroke-width: 2; }
+  #meal-sheet { transition: box-shadow 200ms var(--ease), transform 200ms var(--ease); }
+  body.is-dragging #meal-sheet { box-shadow: 0 0 0 2px color-mix(in srgb, var(--heart) 35%, transparent), var(--lift); }
+  body.is-dragging #meal-sheet.drop-ready { box-shadow: 0 0 0 3px var(--heart), var(--lift); transform: scale(1.015); }
+  .dish-note { font-size: 14px; color: var(--muted); }
+  .undo {
+    position: fixed; inset-inline: 0; bottom: calc(var(--bar-gap) + var(--bar-h) + 12px); z-index: 11;
+    width: fit-content; max-width: calc(100% - 40px); margin: 0 auto;
+    display: flex; align-items: center; gap: 14px;
+    padding-block: 4px; padding-inline: 18px 8px;
+    background: var(--paper); border-radius: 999px; font-size: 15px;
+    box-shadow: 0 16px 26px -12px rgba(61, 26, 38, 0.55);
+  }
+  .undo button { min-height: 40px; padding: 0 12px; font-weight: 700; color: var(--ink); }
 
   /* ---------- trips map ---------- */
   .place {
@@ -731,22 +749,31 @@
       </button>
     </header>
 
-    <div class="page" id="page-meal" data-list="meal">
+    <div class="page" id="page-meal">
+      <section data-list="meal" aria-labelledby="meal-kicker">
       <div class="page-head">
-        <p class="kicker">מצרכים לארוחה הקרובה</p>
+        <p class="kicker" id="meal-kicker"></p>
         <label class="title-edit">
           <input class="page-title title-input" id="meal-title" placeholder="איזו ארוחה?" aria-label="שם הארוחה, אפשר לשנות" autocomplete="off" enterkeyhint="done">
           <svg class="icon" aria-hidden="true"><use href="#i-pen"/></svg>
         </label>
         <p class="sub" data-count></p>
       </div>
-      <div class="sheet" data-sheet></div>
-      <!-- two notes on the fridge; in RTL the first one hangs on the right -->
-      <div class="notes" data-notes></div>
+      <div class="sheet" id="meal-sheet" data-sheet></div>
+      </section>
+      <section class="dishes" data-list="dishes" aria-labelledby="dishes-title">
+        <div class="page-head sub-head">
+          <h2 class="page-title" id="dishes-title">מה בא לי לאכול</h2>
+          <p class="sub">גוררים מאכל לרשימה למעלה, והמצרכים שלו מופיעים בה</p>
+          <p class="sub" data-count hidden></p>
+        </div>
+        <div class="sheet" data-sheet></div>
+      </section>
     </div>
 
     <div class="page" id="page-dates" data-list="dates" hidden>
-      <div class="notes notes-single" data-next></div>
+      <!-- in RTL the first one hangs on the right -->
+      <div class="notes"><div data-notes></div><div data-next></div></div>
       <div class="page-head">
         <p class="kicker">רעיונות שנאספים לאט</p>
         <h1 class="page-title">הדייטים שלנו</h1>
@@ -795,6 +822,8 @@
       <section class="watched" data-watched aria-label="מסלולים שכבר טיילנו"></section>
     </div>
   </div>
+
+  <div class="undo" id="undo" role="status" hidden><span>הרשימה התחלפה</span><button type="button">ביטול</button></div>
 
   <nav class="tabbar" aria-label="רשימות">
     <span class="tab-glow" aria-hidden="true"></span>
@@ -848,6 +877,8 @@ const ANIMAL = { sagi: 'monkey', efrat: 'elephant' };
 const ORDER = ['meal', 'dates', 'movies', 'trips'];
 const LISTS = {
   meal:   { add: 'מה צריך לקנות?', empty: 'עוד לא כתבנו מה לקנות', done: 'קנינו', one: 'מצרך אחד לקנות', many: n => `${n} מצרכים לקנות`, all: 'קנינו הכול' },
+  // dishes: options for a meal, on the home page under the groceries; each keeps its ingredients
+  dishes: { add: 'עוד מאכל', empty: 'מה נאכל?', bullets: true, groceries: true, done: '', one: '', many: () => '', all: '' },
   dates:  { add: 'רעיון לדייט', empty: 'לאן נצא בפעם הבאה?', bullets: true, done: '', one: 'רעיון אחד', many: n => `${n} רעיונות`, all: '' },
   movies: { add: 'שם של סרט', empty: 'מה נראה הערב?', done: 'ראינו', one: 'סרט אחד ברשימה', many: n => `${n} סרטים ברשימה`, all: 'ראינו את כולם',
     watched: { title: 'סרטים שראינו כבר', one: 'סרט אחד', many: n => `${n} סרטים`, to: 'לסרטים שצריך לראות' } },
@@ -868,7 +899,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 /* ---------- data ----------
-   Kept in Firebase under data: {meal|dates|movies|trips}/items/{iid} = {text, done, by, t}, plus notes, picks and trip places.
+   Kept in Firebase under data: {meal|dishes|dates|movies|trips}/items/{iid} = {text, done, by, t}, plus notes, picks, dish ingredients and trip places.
    Every change writes only the field it touched, so two phones editing at once never overwrite each other. */
 const clampRate = n => Math.max(0, Math.min(5, Math.round(+n) || 0));
 const MAP_BOX = [[29, 33.7], [33.8, 36.4]]; // Israel with a margin: the map does not leave it, nor do the pins
@@ -878,7 +909,7 @@ function place(p) {
 }
 function normalize(v) {
   const out = {};
-  for (const id of ORDER) {
+  for (const id in LISTS) {
     const l = (v && v[id]) || {};
     const items = {};
     for (const iid in (l.items || {})) {
@@ -893,6 +924,7 @@ function normalize(v) {
         items[iid].rate = { sagi: clampRate(r.sagi), efrat: clampRate(r.efrat) };
       }
       if (LISTS[id].map) items[iid].pos = place(it.pos);
+      if (LISTS[id].groceries) Object.assign(items[iid], { ing: Object.fromEntries(Object.entries(it.ing || {}).filter(e => e[1]).map(([k, t]) => [k, String(t)])) });
     }
     out[id] = { title: l.title || '', items };
     // dates: the one option we picked for next time, and who picked it
@@ -904,10 +936,13 @@ function normalize(v) {
     }
   }
   if (!(v && v.meal && 'title' in v.meal)) out.meal.title = 'ארוחת שישי';
-  // fridge notes: each of us has our own line on each note, so nobody overwrites the other
+  // the dish we chose for the next meal, and who chose it
+  const pick = (v && v.meal && v.meal.pick) || {};
+  out.meal.pick = out.dishes.items[pick.id] && PEOPLE[pick.by] ? { id: pick.id, by: pick.by } : null;
+  // the invitation: each of us has our own line, so nobody overwrites the other
   const n = (v && v.notes) || {};
   out.notes = {};
-  for (const k of ['date', 'food']) out.notes[k] = { sagi: String((n[k] || {}).sagi || ''), efrat: String((n[k] || {}).efrat || '') };
+  for (const k of ['date']) out.notes[k] = { sagi: String((n[k] || {}).sagi || ''), efrat: String((n[k] || {}).efrat || '') };
   return out;
 }
 let lists;
@@ -992,14 +1027,17 @@ const newItem = (id, text) => ({
   text, done: false, by: user, t: Date.now(),
   ...(LISTS[id].watched && { w: 0, rate: { sagi: 0, efrat: 0 } }),
   ...(LISTS[id].map && { pos: null }),
+  ...(LISTS[id].groceries && { ing: {} }),
 });
 // trips only: under the name, where it is
 const placeHTML = it => !('pos' in it) ? '' : `<br><button class="place${it.pos ? ' set' : ''}" data-act="place" aria-label="${it.pos ? 'הצגה על המפה' : 'סימון על המפה'}: ${esc(it.text)}"><svg class="icon" aria-hidden="true"><use href="#i-pin"/></svg>${it.pos ? 'על המפה' : 'סימון על המפה'}</button>`;
-function itemHTML(it, fresh, bullets) {
+function itemHTML(it, fresh, id) {
+  const { bullets, groceries } = LISTS[id];
+  const chosen = groceries ? lists.meal.pick && lists.meal.pick.id === it.id : bullets && Object.values(lists.dates.next).includes(it.id);
   const who = PEOPLE[it.by];
   // a bulleted list is a pool of options: nothing to tick off, just a dot in the writer's ink
   const mark = bullets
-    ? `<button class="grip" aria-label="גרירה לדייט הבא: ${esc(it.text)}">${Object.values(lists.dates.next).includes(it.id)
+    ? `<button class="grip" aria-label="${groceries ? 'גרירה לרשימת המצרכים' : 'גרירה לדייט הבא'}: ${esc(it.text)}">${chosen
       ? '<svg class="heart bullet-heart" aria-hidden="true"><use href="#heart"/></svg>'
       : '<span class="dots" aria-hidden="true"></span>'}</button>`
     : `<button class="check" role="checkbox" aria-checked="${it.done}" aria-label="סימון ${esc(it.text)}" data-act="toggle">
@@ -1007,12 +1045,22 @@ function itemHTML(it, fresh, bullets) {
     </button>`;
   return `<li class="item${it.done && !bullets ? ' done' : ''}${fresh ? ' new' : ''}" data-item="${it.id}" data-by="${esc(it.by)}">
     ${mark}
-    <span class="text-wrap"${bullets ? '' : ' data-act="toggle"'}><span class="text">${hl(it.text)}</span>${placeHTML(it)}</span>
+    <span class="text-wrap"${bullets ? '' : ' data-act="toggle"'}><span class="text">${hl(it.text)}</span>${groceries ? dishNote(it) : placeHTML(it)}</span>
     ${who ? `<span class="by" title="נוסף על ידי ${who}"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[it.by]}"/></svg>${who}</span>` : ''}
     <button class="del edit" aria-label="עריכת ${esc(it.text)}" data-act="edit"><svg class="icon"><use href="#i-pen"/></svg></button>
     <button class="del" aria-label="מחיקת ${esc(it.text)}" data-act="del"><svg class="icon"><use href="#i-x"/></svg></button>
   </li>`;
 }
+
+function dishNote(it) {
+  const n = Object.keys(it.ing).length;
+  return n ? `<br><span class="dish-note">${n === 1 ? 'מצרך אחד' : `${n} מצרכים`}</span>` : '';
+}
+// last on the dishes list: drag it up to write a new meal from scratch
+const NEW_DISH = `<li class="item new-dish" data-item="new">
+    <button class="grip" aria-label="ארוחה חדשה"><svg class="icon" aria-hidden="true"><use href="#i-plus"/></svg></button>
+    <span class="text-wrap"><span class="text">משהו חדש</span><br><span class="dish-note">גוררים למעלה וכותבים ארוחה חדשה</span></span>
+  </li>`;
 
 /* a watched movie or a trip we did: tap the filled circle to send it back, and a row of stars from each of us */
 function rateHTML(it, p) {
@@ -1062,7 +1110,7 @@ for (const id in search) {
 }
 
 function renderList(id, freshId) {
-  const page = document.querySelector(`.page[data-list="${id}"]`);
+  const page = document.querySelector(`[data-list="${id}"]`);
   const all = sortedItems(lists[id]);
   const c = LISTS[id];
   // movies, trips: what we did leaves the list for its own section, newest first; the search narrows both
@@ -1085,7 +1133,7 @@ function renderList(id, freshId) {
   const typing = a && a.closest('.add') && page.contains(a) ? { value: a.value, s: a.selectionStart, e: a.selectionEnd } : null;
   page.querySelector('[data-sheet]').innerHTML = `
     ${items.length ? '' : hlQuery ? '<p class="empty">אין כאן תוצאות</p>' : `<p class="empty">${c.empty}<svg class="heart" aria-hidden="true"><use href="#heart"/></svg></p>`}
-    <ul class="items">${items.map(it => itemHTML(it, it.id === freshId, c.bullets)).join('')}</ul>
+    <ul class="items">${items.map(it => itemHTML(it, it.id === freshId, id)).join('')}${c.groceries ? NEW_DISH : ''}</ul>
     <form class="add" data-act="add">
       <input name="t" placeholder="${c.add}" autocomplete="off" enterkeyhint="enter" aria-label="${c.add}">
       <button class="add-btn" type="submit" aria-label="הוספה"><svg class="icon"><use href="#i-plus"/></svg></button>
@@ -1096,6 +1144,7 @@ function renderList(id, freshId) {
   foot.hidden = c.watched || !all.some(i => i.done);
   foot.querySelector('.clear').textContent = `ניקוי מה ש${c.done}`;
   if (id === 'dates') renderNext();
+  if (id === 'meal') $('#meal-kicker').textContent = lists.meal.pick ? `המצרכים לארוחה ${lists.meal.pick.by === 'sagi' ? 'ששגיא בחר' : 'שאפרת בחרה'}` : 'מצרכים לארוחה הקרובה';
   if (c.map) renderTripMap();
   if (typing) {
     const inp = page.querySelector('.add input');
@@ -1202,10 +1251,9 @@ $('#map-remove').addEventListener('click', () => savePlace(null));
 $('#big-map').addEventListener('click', e => { const b = e.target.closest('[data-move]'); if (b) openMap(b.dataset.move, true); });
 $('#map-dialog').addEventListener('close', () => { picking = ''; if (!$('#main').hidden) renderList('trips'); });
 
-/* ---------- fridge notes ---------- */
+/* ---------- the date invitation ---------- */
 const NOTES = {
   date: { title: 'הזמנה לדייט', mine: 'לאן נצא? מתי?' },
-  food: { title: 'מה בא לי לאכול היום', mine: 'בא לי…' },
 };
 const growArea = ta => { ta.style.height = 'auto'; ta.style.height = ta.scrollHeight + 'px'; };
 function renderNotes() {
@@ -1237,6 +1285,8 @@ let noteTimer, notePending = null;
 const saveNote = () => {
   clearTimeout(noteTimer);
   if (!notePending) return;
+  const ta = $(`[data-note="${notePending}"] textarea`);
+  if (ta) lists.notes[notePending][user] = ta.value; // the field, not "lists": an update may have replaced it meanwhile
   put(`notes/${notePending}/${user}`, lists.notes[notePending][user]);
   notePending = null;
 };
@@ -1263,7 +1313,7 @@ function renderNext() {
     const empty = mine ? (any ? 'גוררים לכאן רעיון מהרשימה' : 'קודם מוסיפים רעיונות לרשימה') : 'עוד אין בחירה';
     return `<div class="slot next-slot${mine ? ' mine' : ''}" data-p="${p}">
       <div class="next-foot">
-        <span class="slot-who"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[p]}"/></svg>הבחירה של ${PEOPLE[p]}</span>
+        <span class="slot-who"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[p]}"/></svg>${PEOPLE[p]}</span>
         ${mine && it ? `<button class="next-clear" data-next-clear>ביטול</button>` : ''}
       </div>
       ${it ? `<p class="next-text">${esc(it.text)}</p>` : `<p class="next-empty">${empty}</p>`}
@@ -1283,38 +1333,46 @@ function pickNext(iid) {
 }
 $('[data-next]').addEventListener('click', e => { if (e.target.closest('[data-next-clear]')) pickNext(null); });
 
-/* ---------- drag a date idea onto the note ----------
-   the grip (the dots) starts a drag; the idea stays on the list, only a copy floats under the finger */
+/* ---------- drag from a list onto its target ----------
+   a date idea goes onto the "next date" note, a dish onto the groceries. The grip (the dots) starts a drag;
+   the item stays on the list, only a copy floats under the finger */
+const DROPS = {
+  dates: {
+    target: () => $('#next-note'),
+    over: on => $(`#next-note .next-slot[data-p="${user}"]`).classList.toggle('drop-here', on), // shows which line it lands on
+    drop: iid => pickNext(iid),
+  },
+  dishes: { target: () => $('#meal-sheet'), over() {}, drop: iid => startMeal(iid) },
+};
 (() => {
   let drag = null;
-  const overNote = (x, y) => {
-    const r = $('#next-note').getBoundingClientRect();
-    return x >= r.left - 12 && x <= r.right + 12 && y >= r.top - 12 && y <= r.bottom + 12;
+  const main = $('#main');
+  const dropFor = li => DROPS[li.closest('[data-list]').dataset.list];
+  const isOver = () => {
+    const r = drag.to.target().getBoundingClientRect();
+    return drag.x >= r.left - 12 && drag.x <= r.right + 12 && drag.y >= r.top - 12 && drag.y <= r.bottom + 12;
   };
-  // near the top or bottom edge the page scrolls by itself, so the note is reachable from a long list
+  const mark = on => { drag.to.target().classList.toggle('drop-ready', on); drag.to.over(on); };
+  // near the top or bottom edge the page scrolls by itself, so the target is reachable from a long list
   const autoScroll = () => {
     if (!drag) return;
     const edge = 90, h = window.innerHeight;
     const dy = drag.y < edge ? -(edge - drag.y) / 6 : drag.y > h - edge - 90 ? (drag.y - (h - edge - 90)) / 6 : 0;
-    if (dy) { window.scrollBy(0, dy); mark(); }
+    if (dy) { window.scrollBy(0, dy); mark(isOver()); }
     drag.raf = requestAnimationFrame(autoScroll);
-  };
-  const mark = () => {
-    const on = overNote(drag.x, drag.y);
-    $('#next-note').classList.toggle('drop-ready', on);
-    $(`#next-note .next-slot[data-p="${user}"]`).classList.toggle('drop-here', on); // shows which line it lands on
   };
   const end = drop => {
     if (!drag) return;
     cancelAnimationFrame(drag.raf);
+    const hit = drop && isOver(), { li, to } = drag;
+    mark(false);
     drag.ghost.remove();
-    drag.li.classList.remove('dragging');
+    li.classList.remove('dragging');
     document.body.classList.remove('is-dragging');
-    const hit = drop && overNote(drag.x, drag.y), iid = drag.li.dataset.item;
     drag = null;
-    if (hit) pickNext(iid); else $('#next-note').classList.remove('drop-ready');
+    if (hit) to.drop(li.dataset.item);
   };
-  $('#page-dates').addEventListener('pointerdown', e => {
+  main.addEventListener('pointerdown', e => {
     const grip = e.target.closest('.grip');
     if (!grip || drag || (e.pointerType === 'mouse' && e.button !== 0)) return;
     e.preventDefault();
@@ -1322,29 +1380,84 @@ $('[data-next]').addEventListener('click', e => { if (e.target.closest('[data-ne
     try { grip.setPointerCapture(e.pointerId); } catch (err) {} // keeps the moves coming even off the page
     const ghost = document.createElement('div');
     ghost.className = 'drag-ghost';
-    ghost.dataset.by = li.dataset.by;
-    ghost.textContent = lists.dates.items[li.dataset.item].text;
+    ghost.dataset.by = li.dataset.by || '';
+    ghost.textContent = li.querySelector('.text').textContent;
     document.body.append(ghost);
     li.classList.add('dragging');
     document.body.classList.add('is-dragging');
-    drag = { li, ghost, x: e.clientX, y: e.clientY, raf: 0 };
+    drag = { li, ghost, to: dropFor(li), x: e.clientX, y: e.clientY, raf: 0 };
     ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
     drag.raf = requestAnimationFrame(autoScroll);
   });
-  $('#page-dates').addEventListener('pointermove', e => {
+  main.addEventListener('pointermove', e => {
     if (!drag) return;
     drag.x = e.clientX; drag.y = e.clientY;
     drag.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px)`;
-    mark();
+    mark(isOver());
   });
-  $('#page-dates').addEventListener('pointerup', () => end(true));
-  $('#page-dates').addEventListener('pointercancel', () => end(false));
-  // keyboard: Enter or Space on the grip picks it straight away
-  $('#page-dates').addEventListener('click', e => {
+  main.addEventListener('pointerup', () => end(true));
+  main.addEventListener('pointercancel', () => end(false));
+  // keyboard: Enter or Space on the grip drops it straight away
+  main.addEventListener('click', e => {
     const grip = e.target.closest('.grip');
-    if (grip && e.detail === 0) pickNext(grip.closest('[data-item]').dataset.item);
+    if (grip && e.detail === 0) { const li = grip.closest('[data-item]'); dropFor(li).drop(li.dataset.item); }
   });
 })();
+
+/* ---------- the next meal ----------
+   Dropping a dish replaces the groceries with its ingredients. From then on the list above IS that dish:
+   its name and the ingredients written, renamed or removed there are kept for next time.
+   Ticking or clearing what we bought does not touch the dish. An ingredient has the same id in both places. */
+const mealDish = () => lists.meal.pick && lists.dishes.items[lists.meal.pick.id];
+function keepIngredient(iid, text) { // text null = removed
+  const d = mealDish();
+  if (!d) return;
+  if (text === null) delete d.ing[iid]; else d.ing[iid] = text;
+  put(`dishes/items/${lists.meal.pick.id}/ing/${iid}`, text);
+  renderList('dishes');
+}
+let undoMeal = null, undoTimer;
+function hideUndo() { clearTimeout(undoTimer); undoMeal = null; $('#undo').hidden = true; }
+function setMeal(meal) {
+  Object.assign(lists.meal, meal);
+  patch('meal', meal); // one write: the other phone never sees half a meal
+  renderTab();
+}
+function startMeal(iid) {
+  saveTitle(); // a name still being typed belongs to the meal that is leaving
+  hideUndo();
+  const { title, pick, items: was } = lists.meal, fresh = iid === 'new';
+  if (fresh) {
+    iid = newId();
+    put(`dishes/items/${iid}`, lists.dishes.items[iid] = newItem('dishes', 'ארוחה חדשה'));
+  }
+  const dish = lists.dishes.items[iid], items = {}, now = Date.now();
+  if (!dish) return;
+  Object.keys(dish.ing).sort().forEach((k, n) => { items[k] = { ...newItem('meal', dish.ing[k]), t: now + n }; });
+  setMeal({ title: dish.text, pick: { id: iid, by: user }, items });
+  undoMeal = { title, pick, items: was, made: fresh && iid, over: iid };
+  $('#undo').hidden = false;
+  undoTimer = setTimeout(hideUndo, 10000);
+  window.scrollTo(0, 0);
+  if (fresh) $('#meal-title').select(); // typing replaces the placeholder name
+}
+$('#undo button').addEventListener('click', () => {
+  const { made, over, ...meal } = undoMeal;
+  hideUndo();
+  if (!lists.meal.pick || lists.meal.pick.id !== over) return; // the other phone has already chosen something else
+  if (made) { delete lists.dishes.items[made]; put(`dishes/items/${made}`, null); }
+  setMeal(meal);
+});
+
+// everything the open tab shows
+function renderTab() {
+  renderList(tab);
+  if (tab === 'meal') {
+    renderTitle();
+    renderList('dishes');
+  }
+  if (tab === 'dates') renderNotes();
+}
 
 function showTab(next, enterX) {
   tab = next;
@@ -1353,8 +1466,7 @@ function showTab(next, enterX) {
   $('.tabbar').style.setProperty('--i', i);
   document.querySelectorAll('.tab').forEach(b => b.dataset.tab === tab ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current'));
   for (const id of ORDER) $('#page-' + id).hidden = id !== tab;
-  if (tab === 'meal') { $('#meal-title').value = lists.meal.title; renderNotes(); }
-  renderList(tab);
+  renderTab();
   const el = $('#page-' + tab);
   el.classList.remove('slide');
   el.style.transition = el.style.transform = el.style.opacity = '';
@@ -1440,7 +1552,7 @@ document.querySelectorAll('.tab').forEach(b => b.addEventListener('click', () =>
 
 $('#main').addEventListener('click', e => {
   const el = e.target.closest('[data-act]');
-  const page = e.target.closest('.page');
+  const page = e.target.closest('[data-list]');
   if (!el || !page) return;
   const id = page.dataset.list, l = lists[id];
   const li = el.closest('[data-item]');
@@ -1474,10 +1586,12 @@ $('#main').addEventListener('click', e => {
   } else if (act === 'edit' && li) {
     startEdit(li, l.items[li.dataset.item]);
   } else if (act === 'del' && li) {
-    const iid = li.dataset.item;
+    const iid = li.dataset.item, wasMeal = id === 'dishes' && iid === pickId(); // asked first: our own write echoes back and clears it
     delete l.items[iid];
     put(`${id}/items/${iid}`, null);
+    if (id === 'meal') keepIngredient(iid, null);
     if (l.next) for (const p in l.next) if (l.next[p] === iid) { l.next[p] = ''; put(`dates/next/${p}`, ''); } // a picked date is gone
+    if (wasMeal) { lists.meal.pick = null; put('meal/pick', null); renderList('meal'); } // the groceries stay
     renderList(id);
   } else if (act === 'clear') {
     const gone = {};
@@ -1510,9 +1624,14 @@ function startEdit(li, it) {
 function finishEdit(form, keep) {
   if (!form.isConnected || form.dataset.closed) return; // Enter and the blur that follows must not both run
   form.dataset.closed = '1';
-  const id = form.closest('.page').dataset.list, it = lists[id].items[form.dataset.edit];
+  const id = form.closest('[data-list]').dataset.list, it = lists[id].items[form.dataset.edit];
   const v = form.querySelector('.edit-input').value.trim();
-  if (keep && it && v && v !== it.text) { it.text = v; put(`${id}/items/${form.dataset.edit}/text`, v); }
+  if (keep && it && v && v !== it.text) {
+    it.text = v;
+    put(`${id}/items/${form.dataset.edit}/text`, v);
+    if (id === 'meal') keepIngredient(form.dataset.edit, v);
+    if (id === 'dishes' && it === mealDish()) { lists.meal.title = $('#meal-title').value = v; put('meal/title', v); }
+  }
   renderList(id);
 }
 $('#main').addEventListener('focusout', e => {
@@ -1528,17 +1647,18 @@ $('#main').addEventListener('submit', e => {
   e.preventDefault();
   const form = e.target;
   if (form.classList.contains('edit-form')) { finishEdit(form, true); return; }
-  const id = form.closest('.page').dataset.list;
+  const id = form.closest('[data-list]').dataset.list;
   const text = form.t.value.trim();
   if (!text) { form.t.focus(); return; }
   form.t.value = ''; // before the re-render, which keeps whatever is still in a focused add field
   const iid = newId();
   lists[id].items[iid] = newItem(id, text);
   put(`${id}/items/${iid}`, lists[id].items[iid]);
+  if (id === 'meal') keepIngredient(iid, text);
   const btn = form.querySelector('.add-btn').getBoundingClientRect();
   if (search[id]) setSearch(id, ''); // a search would hide the item just added
   renderList(id, iid);
-  document.querySelector(`.page[data-list="${id}"] .add input`).focus({ preventScroll: true });
+  document.querySelector(`[data-list="${id}"] .add input`).focus({ preventScroll: true });
   // a little heart rises from the + button
   if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
     document.body.insertAdjacentHTML('beforeend', `<svg class="heart float-heart" aria-hidden="true" style="left:${btn.left + btn.width / 2 - 11}px;top:${btn.top - 4}px"><use href="#heart"/></svg>`);
@@ -1547,15 +1667,34 @@ $('#main').addEventListener('submit', e => {
   }
 });
 
-let titleTimer;
-const saveTitle = () => { clearTimeout(titleTimer); put('meal/title', lists.meal.title); };
-$('#meal-title').addEventListener('input', e => {
-  lists.meal.title = e.target.value;
+let titleTimer = 0, titleOf = ''; // titleOf: the dish the title on screen belongs to
+const pickId = () => lists.meal.pick ? lists.meal.pick.id : '';
+const saveTitle = () => {
+  if (!titleTimer) return;
+  clearTimeout(titleTimer);
+  titleTimer = 0;
+  if (titleOf !== pickId()) return; // the other phone moved on to another meal: this name is not for it
+  const title = $('#meal-title').value, name = title.trim(), d = mealDish();
+  lists.meal.title = title;
+  put('meal/title', title);
+  if (d && name && d.text !== name) { d.text = name; put(`dishes/items/${titleOf}/text`, name); renderList('dishes'); }
+};
+function renderTitle() {
+  const inp = $('#meal-title');
+  if (document.activeElement === inp && titleOf === pickId()) return; // being typed
+  inp.value = lists.meal.title;
+  titleOf = pickId();
+}
+$('#meal-title').addEventListener('input', () => {
   clearTimeout(titleTimer);
   titleTimer = setTimeout(saveTitle, 400);
 });
 $('#meal-title').addEventListener('keydown', e => { if (e.key === 'Enter') e.target.blur(); });
-$('#meal-title').addEventListener('blur', saveTitle);
+$('#meal-title').addEventListener('blur', () => {
+  saveTitle();
+  const d = mealDish();
+  if (d && !lists.meal.title.trim()) { lists.meal.title = d.text; $('#meal-title').value = d.text; put('meal/title', d.text); } // a dish always has a name
+});
 
 /* ---------- sync: the other phone's changes come in here ---------- */
 function renderFromRemote() {
@@ -1563,11 +1702,7 @@ function renderFromRemote() {
   if ($('#main').hidden || !user) return;
   const page = $('#page-' + tab);
   // don't pull the rug out mid-edit or mid-drag; finishing either renders the latest lists anyway
-  if (!page.querySelector('.edit-form') && !document.body.classList.contains('is-dragging')) renderList(tab);
-  if (tab === 'meal') {
-    if (document.activeElement !== $('#meal-title')) $('#meal-title').value = lists.meal.title;
-    renderNotes();
-  }
+  if (!page.querySelector('.edit-form') && !document.body.classList.contains('is-dragging')) renderTab();
 }
 
 let started = false;

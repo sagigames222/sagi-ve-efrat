@@ -37,7 +37,7 @@
     --ink-efrat: #a3324f;       /* claret ink */
     --ink: var(--wine);
     --heart: #d6283f;           /* red, only for hearts */
-    --star: #c98a12;            /* amber, only for movie ratings */
+    --star: #c98a12;            /* amber, only for ratings */
     --ease: cubic-bezier(0.22, 1, 0.36, 1);
     --serif: Bellefair, "Frank Ruhl Libre", "Times New Roman", serif;
     --ui: Assistant, "Noto Sans Hebrew", system-ui, sans-serif;
@@ -286,7 +286,7 @@
   }
   .edit-input:focus { outline: none; }
 
-  /* ---------- movie search ---------- */
+  /* ---------- search (movies, trips) ---------- */
   .search {
     display: flex; align-items: center; gap: 8px;
     height: 46px;
@@ -414,7 +414,7 @@
   .drag-ghost[data-by="sagi"] { --by: var(--ink-sagi); }
   .drag-ghost[data-by="efrat"] { --by: var(--ink-efrat); }
 
-  /* ---------- watched movies ---------- */
+  /* ---------- watched movies, trips we did ---------- */
   .watched { margin-top: 40px; }
   .sub-head .page-title { font-size: 30px; }
   .empty-seen { font-size: 19px; padding-bottom: 26px; }
@@ -509,7 +509,7 @@
     height: var(--bar-h);
     padding: 6px;
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     background: var(--wine);
     border-radius: 999px;
     box-shadow: 0 20px 36px -16px rgba(61, 26, 38, 0.7);
@@ -519,7 +519,7 @@
     position: absolute;
     top: 6px; bottom: 6px;
     inset-inline-start: 6px;
-    width: calc((100% - 12px) / 3);
+    width: calc((100% - 12px) / 4);
     border-radius: 999px;
     background: var(--on-wine);
     transform: translateX(calc(var(--i, 0) * -100%));
@@ -615,6 +615,7 @@
     <symbol id="i-film" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="M7 5v14M17 5v14M3 9.5h4M3 14.5h4M17 9.5h4M17 14.5h4"/></symbol>
     <symbol id="star" viewBox="0 0 24 24"><path d="M12 3.2l2.7 5.6 6.1.8-4.5 4.2 1.1 6.1L12 17l-5.4 2.9 1.1-6.1-4.5-4.2 6.1-.8L12 3.2Z"/></symbol>
     <symbol id="heart" viewBox="0 0 24 24"><path d="M12 21s-7.6-4.7-9.4-9.4C1.3 8.2 3.4 4.5 7.1 4.5c2 0 3.6 1.1 4.9 3 1.3-1.9 2.9-3 4.9-3 3.7 0 5.8 3.7 4.5 7.1C19.6 16.3 12 21 12 21Z"/></symbol>
+    <symbol id="i-trip" viewBox="0 0 24 24"><path d="M2.5 19.5 9 8l4 7 2.5-4 6 8.5h-19ZM7 11.6l2 1.6 1.9-1.8"/><circle cx="17.5" cy="6" r="1.8"/></symbol>
     <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
     <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m16 16 4.5 4.5"/></symbol>
     <symbol id="i-x" viewBox="0 0 24 24"><path d="M7 7l10 10M17 7 7 17"/></symbol>
@@ -701,10 +702,10 @@
     <div class="page" id="page-movies" data-list="movies" hidden>
       <div class="search" role="search">
         <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
-        <input type="search" id="movie-search" placeholder="חיפוש סרט בשתי הרשימות" aria-label="חיפוש סרט בשתי הרשימות" autocomplete="off" enterkeyhint="search">
-        <button class="search-clear" id="movie-search-clear" type="button" aria-label="ניקוי החיפוש" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+        <input type="search" data-search placeholder="חיפוש סרט בשתי הרשימות" aria-label="חיפוש סרט בשתי הרשימות" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" data-act="clear-search" type="button" aria-label="ניקוי החיפוש" hidden><svg class="icon"><use href="#i-x"/></svg></button>
       </div>
-      <div class="search-miss" id="movie-miss" hidden></div>
+      <div class="search-miss" hidden></div>
       <div class="page-head">
         <p class="kicker">לערבים על הספה</p>
         <h1 class="page-title">סרטים שצריך לראות</h1>
@@ -713,6 +714,22 @@
       <div class="sheet" data-sheet></div>
       <section class="watched" data-watched aria-label="סרטים שראינו כבר"></section>
     </div>
+
+    <div class="page" id="page-trips" data-list="trips" hidden>
+      <div class="search" role="search">
+        <svg class="icon" aria-hidden="true"><use href="#i-search"/></svg>
+        <input type="search" data-search placeholder="חיפוש מסלול בשתי הרשימות" aria-label="חיפוש מסלול בשתי הרשימות" autocomplete="off" enterkeyhint="search">
+        <button class="search-clear" data-act="clear-search" type="button" aria-label="ניקוי החיפוש" hidden><svg class="icon"><use href="#i-x"/></svg></button>
+      </div>
+      <div class="search-miss" hidden></div>
+      <div class="page-head">
+        <p class="kicker">לימים שיוצאים מהבית</p>
+        <h1 class="page-title">המסלול הבא שלנו</h1>
+        <p class="sub" data-count></p>
+      </div>
+      <div class="sheet" data-sheet></div>
+      <section class="watched" data-watched aria-label="מסלולים שכבר טיילנו"></section>
+    </div>
   </div>
 
   <nav class="tabbar" aria-label="רשימות">
@@ -720,6 +737,7 @@
     <button class="tab" data-tab="meal"><svg class="icon" aria-hidden="true"><use href="#i-home"/></svg>דף בית</button>
     <button class="tab" data-tab="dates"><svg class="icon" aria-hidden="true"><use href="#i-date"/></svg>דייטים</button>
     <button class="tab" data-tab="movies"><svg class="icon" aria-hidden="true"><use href="#i-film"/></svg>סרטים</button>
+    <button class="tab" data-tab="trips"><svg class="icon" aria-hidden="true"><use href="#i-trip"/></svg>טיולים</button>
   </nav>
 </section>
 
@@ -743,11 +761,15 @@ const SLOTS = ['s1', 's2'];
 const $ = s => document.querySelector(s);
 const PEOPLE = { sagi: 'שגיא', efrat: 'אפרת' };
 const ANIMAL = { sagi: 'monkey', efrat: 'elephant' };
-const ORDER = ['meal', 'dates', 'movies'];
+const ORDER = ['meal', 'dates', 'movies', 'trips'];
 const LISTS = {
   meal:   { add: 'מה צריך לקנות?', empty: 'עוד לא כתבנו מה לקנות', done: 'קנינו', one: 'מצרך אחד לקנות', many: n => `${n} מצרכים לקנות`, all: 'קנינו הכול' },
   dates:  { add: 'רעיון לדייט', empty: 'לאן נצא בפעם הבאה?', bullets: true, done: '', one: 'רעיון אחד', many: n => `${n} רעיונות`, all: '' },
-  movies: { add: 'שם של סרט', empty: 'מה נראה הערב?', watched: true, done: 'ראינו', one: 'סרט אחד ברשימה', many: n => `${n} סרטים ברשימה`, all: 'ראינו את כולם' },
+  movies: { add: 'שם של סרט', empty: 'מה נראה הערב?', done: 'ראינו', one: 'סרט אחד ברשימה', many: n => `${n} סרטים ברשימה`, all: 'ראינו את כולם',
+    watched: { title: 'סרטים שראינו כבר', one: 'סרט אחד', many: n => `${n} סרטים`, to: 'לסרטים שצריך לראות' } },
+  // watched: a ticked item moves to a second list on the page, where each of us rates it
+  trips:  { add: 'המסלול הבא', empty: 'לאן מטיילים?', done: 'טיילנו', one: 'מסלול אחד מחכה', many: n => `${n} מסלולים מחכים`, all: 'טיילנו בכולם',
+    watched: { title: 'מסלולים שכבר טיילנו', one: 'מסלול אחד', many: n => `${n} מסלולים`, to: 'למסלולים הבאים' } },
 };
 
 // storage keys share an origin with the other apps on GitHub Pages, so everything is prefixed
@@ -762,7 +784,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;'
 const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 
 /* ---------- data ----------
-   Kept in Firebase under data: {meal|dates|movies}/items/{iid} = {text, done, by, t}, plus notes and picks.
+   Kept in Firebase under data: {meal|dates|movies|trips}/items/{iid} = {text, done, by, t}, plus notes and picks.
    Every change writes only the field it touched, so two phones editing at once never overwrite each other. */
 const clampRate = n => Math.max(0, Math.min(5, Math.round(+n) || 0));
 function normalize(v) {
@@ -846,10 +868,11 @@ function gateMessage(title, msg, showForm = false) {
 
 function renderLanding() {
   const parts = [];
-  const m = openCount('meal'), d = openCount('dates'), f = openCount('movies');
+  const m = openCount('meal'), d = openCount('dates'), f = openCount('movies'), r = openCount('trips');
   if (m) parts.push(m === 1 ? 'מצרך אחד' : `${m} מצרכים`);
   if (d) parts.push(d === 1 ? 'דייט אחד' : `${d} דייטים`);
   if (f) parts.push(f === 1 ? 'סרט אחד' : `${f} סרטים`);
+  if (r) parts.push(r === 1 ? 'מסלול אחד' : `${r} מסלולים`);
   $('#summary').textContent = parts.length ? 'מחכים לנו: ' + parts.join(' · ') : 'הרשימות ריקות, אפשר להתחיל';
 }
 
@@ -894,7 +917,7 @@ function itemHTML(it, fresh, bullets) {
   </li>`;
 }
 
-/* a watched movie: tap the filled circle to send it back, and a row of hearts from each of us */
+/* a watched movie or a trip we did: tap the filled circle to send it back, and a row of stars from each of us */
 function rateHTML(it, p) {
   const v = it.rate[p];
   const who = `<span class="rate-who" data-p="${p}"><svg class="animal" aria-hidden="true"><use href="#${ANIMAL[p]}"/></svg>${PEOPLE[p]}</span>`;
@@ -907,9 +930,9 @@ function rateHTML(it, p) {
   const btns = [1, 2, 3, 4, 5].map(n => `<button class="rh${n <= v ? ' on' : ''}" data-act="rate" data-v="${n}" aria-pressed="${n === v}" aria-label="${n} מתוך 5"><svg aria-hidden="true"><use href="#star"/></svg></button>`).join('');
   return `<div class="rate mine">${who}<span class="hearts" role="group" aria-label="הדירוג שלך">${btns}</span></div>`;
 }
-function watchedHTML(it, fresh) {
+function watchedHTML(it, fresh, to) {
   return `<li class="item seen${fresh ? ' new' : ''}" data-item="${it.id}" data-by="${esc(it.by)}">
-    <button class="check" role="checkbox" aria-checked="true" aria-label="החזרה לסרטים שצריך לראות: ${esc(it.text)}" data-act="toggle">
+    <button class="check" role="checkbox" aria-checked="true" aria-label="החזרה ${to}: ${esc(it.text)}" data-act="toggle">
       <svg viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>
     </button>
     <span class="text-wrap"><span class="text">${hl(it.text)}</span></span>
@@ -919,31 +942,34 @@ function watchedHTML(it, fresh) {
   </li>`;
 }
 
-/* ---------- movie search ---------- */
-let movieRaw = '', movieQuery = '', hlQuery = '';
+/* ---------- search: movies and trips each have their own ---------- */
+const search = { movies: '', trips: '' };
+let hlQuery = '';
 // item text, with the searched part marked
 function hl(t) {
   const i = hlQuery ? t.toLowerCase().indexOf(hlQuery) : -1;
   if (i < 0) return esc(t);
   return esc(t.slice(0, i)) + '<mark>' + esc(t.slice(i, i + hlQuery.length)) + '</mark>' + esc(t.slice(i + hlQuery.length));
 }
-function setMovieSearch(v, freshId) {
-  movieRaw = v.trim();
-  movieQuery = movieRaw.toLowerCase();
-  if ($('#movie-search').value !== v) $('#movie-search').value = v;
-  $('#movie-search-clear').hidden = !v;
-  renderList('movies', freshId);
+function setSearch(id, v, freshId) {
+  search[id] = v.trim();
+  const page = $('#page-' + id), inp = page.querySelector('[data-search]');
+  if (inp.value !== v) inp.value = v;
+  page.querySelector('.search-clear').hidden = !v;
+  renderList(id, freshId);
 }
-$('#movie-search').addEventListener('input', e => setMovieSearch(e.target.value));
-$('#movie-search').addEventListener('keydown', e => { if (e.key === 'Escape') setMovieSearch(''); if (e.key === 'Enter') e.target.blur(); });
-$('#movie-search-clear').addEventListener('click', () => { setMovieSearch(''); $('#movie-search').focus(); });
+for (const id in search) {
+  const inp = $('#page-' + id + ' [data-search]');
+  inp.addEventListener('input', () => setSearch(id, inp.value));
+  inp.addEventListener('keydown', e => { if (e.key === 'Escape') setSearch(id, ''); if (e.key === 'Enter') inp.blur(); });
+}
 
 function renderList(id, freshId) {
   const page = document.querySelector(`.page[data-list="${id}"]`);
   const all = sortedItems(lists[id]);
   const c = LISTS[id];
-  // movies: what we watched leaves the list for its own section, newest first; the search narrows both
-  hlQuery = c.watched ? movieQuery : '';
+  // movies, trips: what we did leaves the list for its own section, newest first; the search narrows both
+  hlQuery = (search[id] || '').toLowerCase();
   const hit = it => !hlQuery || it.text.toLowerCase().includes(hlQuery);
   const allSeen = c.watched ? all.filter(i => i.done).sort((a, b) => b.w - a.w) : [];
   const seen = allSeen.filter(hit);
@@ -951,11 +977,11 @@ function renderList(id, freshId) {
   if (c.watched) {
     const noHit = '<p class="empty empty-seen">אין כאן תוצאות</p>';
     page.querySelector('[data-watched]').innerHTML = `
-      <div class="page-head sub-head"><h2 class="page-title">סרטים שראינו כבר</h2><p class="sub">${allSeen.length ? (allSeen.length === 1 ? 'סרט אחד' : `${allSeen.length} סרטים`) : ''}</p></div>
-      <div class="sheet">${seen.length ? `<ul class="items">${seen.map(it => watchedHTML(it, it.id === freshId)).join('')}</ul>` : hlQuery ? noHit : `<p class="empty empty-seen">מה שנסמן למעלה יגיע לכאן</p>`}</div>`;
-    const miss = $('#movie-miss');
+      <div class="page-head sub-head"><h2 class="page-title">${c.watched.title}</h2><p class="sub">${allSeen.length ? (allSeen.length === 1 ? c.watched.one : c.watched.many(allSeen.length)) : ''}</p></div>
+      <div class="sheet">${seen.length ? `<ul class="items">${seen.map(it => watchedHTML(it, it.id === freshId, c.watched.to)).join('')}</ul>` : hlQuery ? noHit : `<p class="empty empty-seen">מה שנסמן למעלה יגיע לכאן</p>`}</div>`;
+    const miss = page.querySelector('.search-miss');
     miss.hidden = !hlQuery || items.length || seen.length;
-    if (!miss.hidden) miss.innerHTML = `<span>"${esc(movieQuery)}" לא נמצא באף רשימה</span><button class="miss-add" data-act="add-search">הוספה לסרטים שצריך לראות</button>`;
+    if (!miss.hidden) miss.innerHTML = `<span>"${esc(search[id])}" לא נמצא באף רשימה</span><button class="miss-add" data-act="add-search">הוספה ${c.watched.to}</button>`;
   }
   // an update from the other phone must not wipe what is being typed in the add field
   const a = document.activeElement;
@@ -1228,7 +1254,7 @@ $('#main').addEventListener('click', e => {
     const it = l.items[li.dataset.item];
     it.done = !it.done;
     if (LISTS[id].watched) {
-      // a movie moves between "to watch" and "watched" instead of greying out; ratings stay if it comes back
+      // a movie or trip moves between its two lists instead of greying out; ratings stay if it comes back
       if (it.done) it.w = Date.now();
       patch(`${id}/items/${li.dataset.item}`, { done: it.done, w: it.w });
       renderList(id, li.dataset.item);
@@ -1261,12 +1287,15 @@ $('#main').addEventListener('click', e => {
     for (const iid in l.items) if (l.items[iid].done) { delete l.items[iid]; gone[iid] = null; }
     patch(`${id}/items`, gone);
     renderList(id);
-  } else if (act === 'add-search' && movieRaw) {
+  } else if (act === 'clear-search') {
+    setSearch(id, '');
+    page.querySelector('[data-search]').focus();
+  } else if (act === 'add-search' && search[id]) {
     // not on either list: add what was searched, then show the full lists again
     const iid = newId();
-    l.items[iid] = { text: movieRaw, done: false, by: user, t: Date.now(), w: 0, rate: { sagi: 0, efrat: 0 } };
-    put(`movies/items/${iid}`, l.items[iid]);
-    setMovieSearch('', iid);
+    l.items[iid] = { text: search[id], done: false, by: user, t: Date.now(), w: 0, rate: { sagi: 0, efrat: 0 } };
+    put(`${id}/items/${iid}`, l.items[iid]);
+    setSearch(id, '', iid);
   }
 });
 
@@ -1311,7 +1340,7 @@ $('#main').addEventListener('submit', e => {
   if (LISTS[id].watched) Object.assign(lists[id].items[iid], { w: 0, rate: { sagi: 0, efrat: 0 } });
   put(`${id}/items/${iid}`, lists[id].items[iid]);
   const btn = form.querySelector('.add-btn').getBoundingClientRect();
-  if (LISTS[id].watched && movieQuery) setMovieSearch(''); // a search would hide the movie just added
+  if (search[id]) setSearch(id, ''); // a search would hide the item just added
   renderList(id, iid);
   document.querySelector(`.page[data-list="${id}"] .add input`).focus({ preventScroll: true });
   // a little heart rises from the + button
